@@ -1,0 +1,638 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/tenant"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── BRANCH ─────────────────────────────────────────────
+
+model Branch {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  location       String?
+  isHeadOffice   Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  users                   User[]
+  employeeProfiles        EmployeeProfile[]
+  departments             Department[]
+  designations            Designation[]
+  departmentMoveHistories DepartmentMoveHistory[]
+  assetTypes              AssetType[]
+  assets                  Asset[]
+  assetAssignments        AssetAssignment[]
+  maintenanceRecords      MaintenanceRecord[]
+  assetDocuments          AssetDocument[]
+  expenses                Expense[]
+  expenseComments         ExpenseComment[]
+  responsibilityHistory   ExpenseResponsibilityHistory[]
+  expenseCategories       ExpenseCategory[]
+  leaveRequests           LeaveRequest[]
+  attendances             Attendance[]
+  accounts                Account[]
+  journalEntries          JournalEntry[]
+  journalItems            JournalItem[]
+  auditLogs               AuditLog[]
+  roles                   Role[]
+
+  @@unique([organizationId, name])
+}
+
+// ─── ROLE ────────────────────────────────────────────────
+
+model Role {
+  id             String  @id @default(uuid())
+  organizationId String
+  branchId       String?
+  branch         Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  isSystem       Boolean @default(false)
+  permissions    Json    @default("{}")
+  users          User[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── ORGANIZATION ────────────────────────────────────────
+
+model Organization {
+  id              String   @id @default(uuid())
+  name            String
+  subdomain       String   @unique
+  currency        String
+  fiscalYearStart String?
+  fiscalYearEnd   String?
+  logoUrl         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  branches                Branch[]
+  users                   User[]
+  employeeProfiles        EmployeeProfile[]
+  departments             Department[]
+  designations            Designation[]
+  departmentMoveHistories DepartmentMoveHistory[]
+  assetTypes              AssetType[]
+  assets                  Asset[]
+  assetAssignments        AssetAssignment[]
+  maintenanceRecords      MaintenanceRecord[]
+  assetDocuments          AssetDocument[]
+  expenses                Expense[]
+  expenseComments         ExpenseComment[]
+  responsibilityHistory   ExpenseResponsibilityHistory[]
+  expenseCategories       ExpenseCategory[]
+  leaveRequests           LeaveRequest[]
+  attendances             Attendance[]
+  accounts                Account[]
+  journalEntries          JournalEntry[]
+  journalItems            JournalItem[]
+}
+
+// ─── USER ────────────────────────────────────────────────
+
+model User {
+  id                        String                         @id @default(uuid())
+  organizationId            String
+  organization              Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId                  String?
+  branch                    Branch?                        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name                      String
+  email                     String
+  passwordHash              String
+  roleId                    String
+  role                      Role                           @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  profile                   EmployeeProfile?
+  managedEmployees          EmployeeProfile[]              @relation("EmployeeManager")
+  headedDepartments         Department[]                   @relation("DepartmentHead")
+  auditLogs                 AuditLog[]                     @relation("AuditActor")
+  expensesCreated           Expense[]                      @relation("ExpenseCreatedBy")
+  expensesResponsible       Expense[]                      @relation("ExpenseResponsible")
+  expensesSpent             Expense[]                      @relation("ExpenseSpentBy")
+  expensesApproved          Expense[]                      @relation("ExpenseApprovedBy")
+  expensesRejected          Expense[]                      @relation("ExpenseRejectedBy")
+  expensesPaid              Expense[]                      @relation("ExpensePaidBy")
+  expenseComments           ExpenseComment[]
+  responsibilityChangesMade ExpenseResponsibilityHistory[] @relation("ExpenseResponsibilityChangedBy")
+  leaveRequestsApproved     LeaveRequest[]                 @relation("LeaveApprovedBy")
+  journalEntriesCreated     JournalEntry[]                 @relation("JournalEntryCreatedBy")
+  journalEntriesUpdated     JournalEntry[]                 @relation("JournalEntryUpdatedBy")
+  createdAt                 DateTime                       @default(now())
+  updatedAt                 DateTime                       @updatedAt
+  deletedAt                 DateTime?
+
+  @@unique([organizationId, email])
+}
+
+// ─── DEPARTMENT ──────────────────────────────────────────
+
+model Department {
+  id                      String                  @id @default(uuid())
+  organizationId          String
+  organization            Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId                String?
+  branch                  Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name                    String
+  headId                  String?
+  head                    User?                   @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  employees               EmployeeProfile[]
+  expenses                Expense[]
+  previousDepartmentMoves DepartmentMoveHistory[] @relation("PrevDepartment")
+  newDepartmentMoves      DepartmentMoveHistory[] @relation("NextDepartment")
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── DESIGNATION ─────────────────────────────────────────
+
+model Designation {
+  id                       String                  @id @default(uuid())
+  organizationId           String
+  organization             Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId                 String?
+  branch                   Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name                     String
+  employees                EmployeeProfile[]
+  previousDesignationMoves DepartmentMoveHistory[] @relation("PrevDesignation")
+  newDesignationMoves      DepartmentMoveHistory[] @relation("NextDesignation")
+  createdAt                DateTime                @default(now())
+  updatedAt                DateTime                @updatedAt
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── ENUMS ───────────────────────────────────────────────
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum ExpenseType {
+  COMPANY_EXPENSE
+  REIMBURSEMENT
+}
+
+enum AssetStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+  LOST
+}
+
+enum PhysicalCondition {
+  BRAND_NEW
+  EXCELLENT
+  GOOD
+  MINOR_SCRATCHES
+  DAMAGED
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+enum JournalEntryStatus {
+  DRAFT
+  POSTED
+}
+
+enum LeaveType {
+  SICK
+  ANNUAL
+  UNPAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ─── EMPLOYEE PROFILE ────────────────────────────────────
+
+model EmployeeProfile {
+  id                    String                  @id @default(uuid())
+  organizationId        String
+  organization          Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId              String?
+  branch                Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  userId                String                  @unique
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departmentId          String?
+  designationId         String?
+  departmentLookup      Department?             @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designationLookup     Designation?            @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  managerId             String?
+  manager               User?                   @relation("EmployeeManager", fields: [managerId], references: [id], onDelete: SetNull)
+  workLocation          String?
+  workingHours          String?
+  personalPhone         String?
+  address               String?
+  bankAccountNumber     String?
+  bankName              String?
+  nationality           String?
+  dateOfBirth           DateTime?
+  gender                String?
+  maritalStatus         String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  employeeType          String?
+  salary                Float
+  contractStatus        String?
+  joiningDate           DateTime
+  isWFH                 Boolean                 @default(false)
+  resumeUrl             String?
+  idProofUrl            String?
+  contractPdfUrl        String?
+  status                EmploymentStatus        @default(ACTIVE)
+  assetAssignments      AssetAssignment[]
+  departmentHistory     DepartmentMoveHistory[]
+  leaveRequests         LeaveRequest[]
+  attendances           Attendance[]
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  deletedAt             DateTime?
+}
+
+// ─── DEPARTMENT MOVE HISTORY ─────────────────────────────
+
+model DepartmentMoveHistory {
+  id                    String          @id @default(uuid())
+  organizationId        String
+  organization          Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId              String?
+  branch                Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId            String
+  employee              EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  previousDepartmentId  String?
+  previousDepartment    Department?     @relation("PrevDepartment", fields: [previousDepartmentId], references: [id], onDelete: SetNull)
+  newDepartmentId       String?
+  newDepartment         Department?     @relation("NextDepartment", fields: [newDepartmentId], references: [id], onDelete: SetNull)
+  previousDesignationId String?
+  previousDesignation   Designation?    @relation("PrevDesignation", fields: [previousDesignationId], references: [id], onDelete: SetNull)
+  newDesignationId      String?
+  newDesignation        Designation?    @relation("NextDesignation", fields: [newDesignationId], references: [id], onDelete: SetNull)
+  changedAt             DateTime        @default(now())
+}
+
+// ─── ASSET TYPE ──────────────────────────────────────────
+
+model AssetType {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  requiredFields Json?
+  assets         Asset[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── ASSET ───────────────────────────────────────────────
+
+model Asset {
+  id              String              @id @default(uuid())
+  organizationId  String
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name            String
+  assetTypeId     String?
+  assetType       AssetType?          @relation(fields: [assetTypeId], references: [id], onDelete: SetNull)
+  category        String
+  status          AssetStatus         @default(AVAILABLE)
+  serial          String
+  purchaseDate    DateTime
+  vendor          String
+  warrantyExpiry  DateTime?
+  specifications  String?
+  typeFieldValues Json?
+  totalValue      Float
+  currentValue    Float?
+  purchaseCost    Float
+  image           String?
+  assignments     AssetAssignment[]
+  maintenance     MaintenanceRecord[]
+  expenses        Expense[]
+  documents       AssetDocument[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  deletedAt       DateTime?
+
+  @@unique([organizationId, serial])
+}
+
+// ─── ASSET ASSIGNMENT ────────────────────────────────────
+
+model AssetAssignment {
+  id                  String            @id @default(uuid())
+  organizationId      String
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId            String?
+  branch              Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  assetId             String
+  asset               Asset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  employeeId          String
+  employee            EmployeeProfile   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedAt          DateTime          @default(now())
+  returnedAt          DateTime?
+  physicalCondition   PhysicalCondition @default(GOOD)
+  notes               String?
+  returnConditionNote String?
+  isAcknowledged      Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+}
+
+// ─── AUDIT LOG ───────────────────────────────────────────
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  organizationId String
+  branchId       String?
+  branch         Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  actorUserId    String?
+  actor          User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action         String
+  entityType     String
+  entityId       String?
+  payload        Json?
+  createdAt      DateTime @default(now())
+}
+
+// ─── MAINTENANCE RECORD ──────────────────────────────────
+
+model MaintenanceRecord {
+  id              String       @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  assetId         String
+  asset           Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  description     String
+  maintenanceType String
+  cost            Float
+  startDate       DateTime
+  completionDate  DateTime?
+  vendor          String?
+  notes           String?
+  expenses        Expense[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+// ─── ASSET DOCUMENT ──────────────────────────────────────
+
+model AssetDocument {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  documentType   String
+  fileName       String
+  fileUrl        String
+  uploadedAt     DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+}
+
+// ─── ACCOUNT ─────────────────────────────────────────────
+
+model Account {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  code           String
+  type           AccountType
+  balance        Float        @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  debitExpenseCategories ExpenseCategory[] @relation("ExpenseCategoryDebitAccount")
+  creditExpenses         Expense[]         @relation("ExpenseCreditAccount")
+  journalItems           JournalItem[]
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── EXPENSE CATEGORY ────────────────────────────────────
+
+model ExpenseCategory {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  debitAccountId String?
+  debitAccount   Account?     @relation("ExpenseCategoryDebitAccount", fields: [debitAccountId], references: [id], onDelete: SetNull)
+  expenses       Expense[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── EXPENSE ─────────────────────────────────────────────
+
+model Expense {
+  id                     String                         @id @default(uuid())
+  organizationId         String
+  organization           Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId               String?
+  branch                 Branch?                        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  title                  String
+  expenseType            ExpenseType                    @default(COMPANY_EXPENSE)
+  description            String?
+  category               String
+  categoryId             String?
+  expenseCategory        ExpenseCategory?               @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  amount                 Float
+  currency               String                         @default("USD")
+  receiptUrl             String?
+  status                 ExpenseStatus                  @default(PENDING)
+  rejectionNote          String?
+  createdById            String?
+  createdBy              User?                          @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  responsibleId          String?
+  responsible            User?                          @relation("ExpenseResponsible", fields: [responsibleId], references: [id], onDelete: SetNull)
+  spentById              String?
+  spentBy                User?                          @relation("ExpenseSpentBy", fields: [spentById], references: [id], onDelete: SetNull)
+  creditAccountId        String?
+  creditAccount          Account?                       @relation("ExpenseCreditAccount", fields: [creditAccountId], references: [id], onDelete: SetNull)
+  assetId                String?
+  asset                  Asset?                         @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  maintenanceRecordId    String?
+  maintenanceRecord      MaintenanceRecord?             @relation(fields: [maintenanceRecordId], references: [id], onDelete: SetNull)
+  departmentId           String?
+  department             Department?                    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  approvedById           String?
+  approvedBy             User?                          @relation("ExpenseApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  rejectedById           String?
+  rejectedBy             User?                          @relation("ExpenseRejectedBy", fields: [rejectedById], references: [id], onDelete: SetNull)
+  paidById               String?
+  paidBy                 User?                          @relation("ExpensePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  submittedAt            DateTime                       @default(now())
+  approvedAt             DateTime?
+  paidAt                 DateTime?
+  rejectedAt             DateTime?
+  isUnreadForResponsible Boolean                        @default(true)
+  comments               ExpenseComment[]
+  responsibilityHistory  ExpenseResponsibilityHistory[]
+  createdAt              DateTime                       @default(now())
+  updatedAt              DateTime                       @updatedAt
+  deletedAt              DateTime?
+}
+
+// ─── EXPENSE COMMENT ─────────────────────────────────────
+
+model ExpenseComment {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  expenseId      String
+  expense        Expense      @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  content        String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// ─── EXPENSE RESPONSIBILITY HISTORY ──────────────────────
+
+model ExpenseResponsibilityHistory {
+  id                String       @id @default(uuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId          String?
+  branch            Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  expenseId         String
+  expense           Expense      @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  fromResponsibleId String?
+  toResponsibleId   String?
+  changedById       String?
+  changedBy         User?        @relation("ExpenseResponsibilityChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+  note              String?
+  createdAt         DateTime     @default(now())
+}
+
+// ─── LEAVE REQUEST ───────────────────────────────────────
+
+model LeaveRequest {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type           LeaveType
+  startDate      DateTime
+  endDate        DateTime
+  status         LeaveStatus     @default(PENDING)
+  reason         String?
+  approvedById   String?
+  approvedBy     User?           @relation("LeaveApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// ─── JOURNAL ENTRY ───────────────────────────────────────
+
+model JournalEntry {
+  id             String             @id @default(uuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  date           DateTime
+  reference      String?
+  description    String?
+  status         JournalEntryStatus @default(DRAFT)
+  createdById    String?
+  createdBy      User?              @relation("JournalEntryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById    String?
+  updatedBy      User?              @relation("JournalEntryUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  postedAt       DateTime?
+  journalItems   JournalItem[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([organizationId, date])
+}
+
+// ─── JOURNAL ITEM ────────────────────────────────────────
+
+model JournalItem {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  journalEntryId String
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  debit          Float        @default(0)
+  credit         Float        @default(0)
+  label          String?
+  currency       String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, journalEntryId])
+}
+
+// ─── ATTENDANCE ──────────────────────────────────────────
+
+model Attendance {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date           DateTime
+  checkIn        DateTime?
+  checkOut       DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([organizationId, employeeId, date])
+}
