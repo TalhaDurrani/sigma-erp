@@ -5,6 +5,7 @@ import { createTenantClient } from "@/lib/prisma/tenant";
 async function getOrgContext() {
   const headersList = await headers();
   const orgId = headersList.get("x-organization-id");
+  const roleName = headersList.get("x-role-name");
   if (!orgId) return null;
   
   const org = await masterPrisma.organization.findUnique({
@@ -12,7 +13,7 @@ async function getOrgContext() {
   });
   
   if (!org) return null;
-  return { orgId, org };
+  return { orgId, org, roleName };
 }
 
 export async function PATCH(
@@ -26,6 +27,10 @@ export async function PATCH(
     }
 
     const { orgId, org } = context;
+    if (context.roleName !== "Admin") {
+      return Response.json({ error: "Admin role required" }, { status: 403 });
+    }
+
     const { id } = await params;
     const { name, location, isHeadOffice } = await request.json();
 
@@ -33,12 +38,28 @@ export async function PATCH(
 
     // Verify branch belongs to this org
     const existing = await tenantPrisma.branch.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, organizationId: orgId, status: "ACTIVE" },
     });
 
     if (!existing) {
       await tenantPrisma.$disconnect();
       return Response.json({ error: "Branch not found" }, { status: 404 });
+    }
+
+    if (isHeadOffice === true && !existing.isHeadOffice) {
+      const existingHeadOffice = await tenantPrisma.branch.findFirst({
+        where: {
+          organizationId: orgId,
+          status: "ACTIVE",
+          isHeadOffice: true,
+          NOT: { id },
+        },
+      });
+
+      if (existingHeadOffice) {
+        await tenantPrisma.$disconnect();
+        return Response.json({ error: "Head office already exists" }, { status: 409 });
+      }
     }
 
     const branch = await tenantPrisma.branch.update({
@@ -70,13 +91,17 @@ export async function DELETE(
     }
 
     const { orgId, org } = context;
+    if (context.roleName !== "Admin") {
+      return Response.json({ error: "Admin role required" }, { status: 403 });
+    }
+
     const { id } = await params;
 
     const tenantPrisma = createTenantClient(org.dbUrl);
 
     // Verify branch belongs to this org
     const existing = await tenantPrisma.branch.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, organizationId: orgId, status: "ACTIVE" },
     });
 
     if (!existing) {
@@ -84,22 +109,20 @@ export async function DELETE(
       return Response.json({ error: "Branch not found" }, { status: 404 });
     }
 
-    // Prevent deleting head office if it's the only branch
     if (existing.isHeadOffice) {
-      const count = await tenantPrisma.branch.count({
-        where: { organizationId: orgId },
-      });
-      if (count === 1) {
-        await tenantPrisma.$disconnect();
-        return Response.json(
-          { error: "Cannot delete the only branch. Create another branch first." },
-          { status: 400 }
-        );
-      }
+      await tenantPrisma.$disconnect();
+      return Response.json(
+        { error: "Cannot archive the head office branch." },
+        { status: 400 }
+      );
     }
 
-    await tenantPrisma.branch.delete({
+    await tenantPrisma.branch.update({
       where: { id },
+      data: {
+        status: "ARCHIVED",
+        archivedAt: new Date(),
+      },
     });
 
     await tenantPrisma.$disconnect();

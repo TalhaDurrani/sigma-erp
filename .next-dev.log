@@ -1,0 +1,12 @@
+
+> sigma-erp@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.4 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.26.144.1:3000
+- Environments: .env
+✓ Ready in 386ms
+
+ GET /superadmin/login 404 in 502ms (next.js: -135721µs, proxy.ts: 448ms, application-code: 189ms)
+ GET / 404 in 78ms (next.js: -12508µs, proxy.ts: 72ms, application-code: 19ms)

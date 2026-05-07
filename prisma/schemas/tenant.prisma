@@ -16,6 +16,8 @@ model Branch {
   name           String
   location       String?
   isHeadOffice   Boolean  @default(false)
+  status         BranchStatus @default(ACTIVE)
+  archivedAt     DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -40,6 +42,78 @@ model Branch {
   journalItems       JournalItem[]
   auditLogs          AuditLog[]
   roles              Role[]
+  // New relations
+  salaryHistories        SalaryHistory[]
+  onboardingChecklists   OnboardingChecklist[]
+  onboardingItems        OnboardingChecklistItem[]
+  performanceReviews     PerformanceReview[]
+  performanceGoals       PerformanceGoal[]
+  employeeNotes          EmployeeNote[]
+  leavePolicies          LeavePolicy[]
+  leaveBalances          LeaveBalance[]
+  holidays               Holiday[]
+  shifts                 Shift[]
+  shiftAssignments       ShiftAssignment[]
+  overtimeRequests       OvertimeRequest[]
+  attendancePolicies     AttendancePolicy[]
+  assetTransfers         AssetTransfer[]
+  depreciationEntries    DepreciationEntry[]
+  budgets                Budget[]
+  budgetLines            BudgetLine[]
+  exchangeRates          ExchangeRate[]
+  taxRates               TaxRate[]
+  bankAccounts           BankAccount[]
+  bankStatements         BankStatement[]
+  reconciliations        BankReconciliation[]
+  payrollRuns            PayrollRun[]
+  payslips               Payslip[]
+  payslipLines           PayslipLine[]
+  payrollComponents      PayrollComponent[]
+  employeePayrollConfigs EmployeePayrollConfig[]
+  loans                  Loan[]
+  loanRepayments         LoanRepayment[]
+  recruitmentJobs        RecruitmentJob[]
+  recruitmentApplications RecruitmentApplication[]
+  recruitmentInterviews  RecruitmentInterview[]
+  recruitmentStages      RecruitmentStage[]
+  products               Product[]
+  productCategories      ProductCategory[]
+  warehouses             Warehouse[]
+  warehouseLocations     WarehouseLocation[]
+  stockMoves             StockMove[]
+  stockValuations        StockValuation[]
+  inventoryAdjustments   InventoryAdjustment[]
+  inventoryAdjustmentLines InventoryAdjustmentLine[]
+  purchaseOrders         PurchaseOrder[]
+  purchaseOrderLines     PurchaseOrderLine[]
+  vendors                Vendor[]
+  vendorPriceLists       VendorPriceList[]
+  goodsReceipts          GoodsReceipt[]
+  goodsReceiptLines      GoodsReceiptLine[]
+  salesOrders            SalesOrder[]
+  salesOrderLines        SalesOrderLine[]
+  customers              Customer[]
+  invoices               Invoice[]
+  invoiceLines           InvoiceLine[]
+  crmLeads               CrmLead[]
+  crmActivities          CrmActivity[]
+  crmPipelines           CrmPipeline[]
+  crmStages              CrmStage[]
+  projects               Project[]
+  projectTasks           ProjectTask[]
+  projectMilestones      ProjectMilestone[]
+  projectTimesheets      ProjectTimesheet[]
+  fleetVehicles          FleetVehicle[]
+  fleetContracts         FleetContract[]
+  fleetFuelLogs          FleetFuelLog[]
+  fleetServiceLogs       FleetServiceLog[]
+  notifications          Notification[]
+  notificationSettings   NotificationSetting[]
+  orgSettings            OrgSetting[]
+  invitations            Invitation[]
+  documentTemplates      DocumentTemplate[]
+  customFields           CustomField[]
+  customFieldValues      CustomFieldValue[]
 
   @@unique([organizationId, name])
 }
@@ -92,6 +166,78 @@ model Organization {
   accounts           Account[]
   journalEntries     JournalEntry[]
   journalItems       JournalItem[]
+  // New relations
+  salaryHistories        SalaryHistory[]
+  onboardingChecklists   OnboardingChecklist[]
+  onboardingItems        OnboardingChecklistItem[]
+  performanceReviews     PerformanceReview[]
+  performanceGoals       PerformanceGoal[]
+  employeeNotes          EmployeeNote[]
+  leavePolicies          LeavePolicy[]
+  leaveBalances          LeaveBalance[]
+  holidays               Holiday[]
+  shifts                 Shift[]
+  shiftAssignments       ShiftAssignment[]
+  overtimeRequests       OvertimeRequest[]
+  attendancePolicies     AttendancePolicy[]
+  assetTransfers         AssetTransfer[]
+  depreciationEntries    DepreciationEntry[]
+  budgets                Budget[]
+  budgetLines            BudgetLine[]
+  exchangeRates          ExchangeRate[]
+  taxRates               TaxRate[]
+  bankAccounts           BankAccount[]
+  bankStatements         BankStatement[]
+  reconciliations        BankReconciliation[]
+  payrollRuns            PayrollRun[]
+  payslips               Payslip[]
+  payslipLines           PayslipLine[]
+  payrollComponents      PayrollComponent[]
+  employeePayrollConfigs EmployeePayrollConfig[]
+  loans                  Loan[]
+  loanRepayments         LoanRepayment[]
+  recruitmentJobs        RecruitmentJob[]
+  recruitmentApplications RecruitmentApplication[]
+  recruitmentInterviews  RecruitmentInterview[]
+  recruitmentStages      RecruitmentStage[]
+  products               Product[]
+  productCategories      ProductCategory[]
+  warehouses             Warehouse[]
+  warehouseLocations     WarehouseLocation[]
+  stockMoves             StockMove[]
+  stockValuations        StockValuation[]
+  inventoryAdjustments   InventoryAdjustment[]
+  inventoryAdjustmentLines InventoryAdjustmentLine[]
+  purchaseOrders         PurchaseOrder[]
+  purchaseOrderLines     PurchaseOrderLine[]
+  vendors                Vendor[]
+  vendorPriceLists       VendorPriceList[]
+  goodsReceipts          GoodsReceipt[]
+  goodsReceiptLines      GoodsReceiptLine[]
+  salesOrders            SalesOrder[]
+  salesOrderLines        SalesOrderLine[]
+  customers              Customer[]
+  invoices               Invoice[]
+  invoiceLines           InvoiceLine[]
+  crmLeads               CrmLead[]
+  crmActivities          CrmActivity[]
+  crmPipelines           CrmPipeline[]
+  crmStages              CrmStage[]
+  projects               Project[]
+  projectTasks           ProjectTask[]
+  projectMilestones      ProjectMilestone[]
+  projectTimesheets      ProjectTimesheet[]
+  fleetVehicles          FleetVehicle[]
+  fleetContracts         FleetContract[]
+  fleetFuelLogs          FleetFuelLog[]
+  fleetServiceLogs       FleetServiceLog[]
+  notifications          Notification[]
+  notificationSettings   NotificationSetting[]
+  orgSettings            OrgSetting[]
+  invitations            Invitation[]
+  documentTemplates      DocumentTemplate[]
+  customFields           CustomField[]
+  customFieldValues      CustomFieldValue[]
 }
 
 // ─── USER ────────────────────────────────────────────────
@@ -105,6 +251,8 @@ model User {
   name           String
   email          String
   passwordHash   String
+  status         UserStatus @default(ACTIVE)
+  lastLoginAt    DateTime?
   roleId         String
   role           Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
   profile        EmployeeProfile?
@@ -125,6 +273,23 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   deletedAt      DateTime?
+  // New relations
+  employeeNotes          EmployeeNote[]
+  performanceReviewsGiven PerformanceReview[] @relation("ReviewedBy")
+  overtimeRequestsApproved OvertimeRequest[] @relation("OvertimeApprovedBy")
+  payrollRunsCreated     PayrollRun[] @relation("PayrollCreatedBy")
+  recruitmentInterviewers RecruitmentInterview[] @relation("Interviewer")
+  projectTasksAssigned   ProjectTask[] @relation("TaskAssignee")
+  projectTimesheets      ProjectTimesheet[]
+  crmActivitiesAssigned  CrmActivity[] @relation("ActivityAssignee")
+  projectsManaged        Project[] @relation("ProjectManager")
+  crmLeadsAssigned       CrmLead[] @relation("LeadAssignee")
+  salesOrdersCreated     SalesOrder[] @relation("SalesCreatedBy")
+  purchaseOrdersCreated  PurchaseOrder[] @relation("PurchaseCreatedBy")
+  invoicesCreated        Invoice[] @relation("InvoiceCreatedBy")
+  notifications          Notification[]
+  notificationSettings   NotificationSetting[]
+  invitationsSent        Invitation[] @relation("InvitedBy")
 
   @@unique([organizationId, email])
 }
@@ -146,6 +311,9 @@ model Department {
   newDepartmentMoves      DepartmentMoveHistory[] @relation("NextDepartment")
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
+  // New relations
+  budgetLines   BudgetLine[]
+  payrollRuns   PayrollRun[]
 
   @@unique([organizationId, branchId, name])
 }
@@ -166,67 +334,6 @@ model Designation {
   updatedAt     DateTime          @updatedAt
 
   @@unique([organizationId, branchId, name])
-}
-
-// ─── ENUMS ───────────────────────────────────────────────
-
-enum EmploymentStatus {
-  ACTIVE
-  ON_LEAVE
-  RESIGNED
-}
-
-enum ExpenseStatus {
-  PENDING
-  APPROVED
-  PAID
-  REJECTED
-}
-
-enum ExpenseType {
-  COMPANY_EXPENSE
-  REIMBURSEMENT
-}
-
-enum AssetStatus {
-  AVAILABLE
-  ASSIGNED
-  MAINTENANCE
-  RETIRED
-  LOST
-}
-
-enum PhysicalCondition {
-  BRAND_NEW
-  EXCELLENT
-  GOOD
-  MINOR_SCRATCHES
-  DAMAGED
-}
-
-enum AccountType {
-  ASSET
-  LIABILITY
-  EQUITY
-  INCOME
-  EXPENSE
-}
-
-enum JournalEntryStatus {
-  DRAFT
-  POSTED
-}
-
-enum LeaveType {
-  SICK
-  ANNUAL
-  UNPAID
-}
-
-enum LeaveStatus {
-  PENDING
-  APPROVED
-  REJECTED
 }
 
 // ─── EMPLOYEE PROFILE ────────────────────────────────────
@@ -273,6 +380,21 @@ model EmployeeProfile {
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
   deletedAt             DateTime?
+  // New relations
+  salaryHistories        SalaryHistory[]
+  onboardingChecklist    OnboardingChecklist?
+  performanceReviews     PerformanceReview[]
+  performanceGoals       PerformanceGoal[]
+  employeeNotes          EmployeeNote[]
+  leaveBalances          LeaveBalance[]
+  shiftAssignments       ShiftAssignment[]
+  overtimeRequests       OvertimeRequest[]
+  payslips               Payslip[]
+  employeePayrollConfig  EmployeePayrollConfig?
+  loans                  Loan[]
+  recruitmentApplication RecruitmentApplication? @relation("HiredEmployee")
+  fleetAssignments       FleetContract[]
+  projectTimesheets      ProjectTimesheet[]
 }
 
 // ─── DEPARTMENT MOVE HISTORY ─────────────────────────────
@@ -294,6 +416,295 @@ model DepartmentMoveHistory {
   newDesignationId      String?
   newDesignation        Designation?     @relation("NextDesignation", fields: [newDesignationId], references: [id], onDelete: SetNull)
   changedAt             DateTime         @default(now())
+}
+
+// ─── SALARY HISTORY ──────────────────────────────────────
+
+model SalaryHistory {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  previousSalary Float
+  newSalary      Float
+  reason         String?
+  effectiveDate  DateTime
+  createdAt      DateTime        @default(now())
+}
+
+// ─── ONBOARDING CHECKLIST ────────────────────────────────
+
+model OnboardingChecklist {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String          @unique
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  status         OnboardingStatus @default(IN_PROGRESS)
+  completedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  items          OnboardingChecklistItem[]
+}
+
+model OnboardingChecklistItem {
+  id                  String              @id @default(uuid())
+  organizationId      String
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId            String?
+  branch              Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  checklistId         String
+  checklist           OnboardingChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  title               String
+  description         String?
+  isCompleted         Boolean             @default(false)
+  completedAt         DateTime?
+  dueDate             DateTime?
+  sortOrder           Int                 @default(0)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+// ─── PERFORMANCE REVIEW ──────────────────────────────────
+
+model PerformanceReview {
+  id             String             @id @default(uuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewedById   String?
+  reviewedBy     User?              @relation("ReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  period         String
+  rating         Float?
+  feedback       String?
+  status         ReviewStatus       @default(DRAFT)
+  reviewDate     DateTime
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  goals          PerformanceGoal[]
+}
+
+model PerformanceGoal {
+  id             String            @id @default(uuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewId       String?
+  review         PerformanceReview? @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  targetDate     DateTime?
+  status         GoalStatus        @default(IN_PROGRESS)
+  achievedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+// ─── EMPLOYEE NOTE ───────────────────────────────────────
+
+model EmployeeNote {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  authorId       String?
+  author         User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  content        String
+  isPrivate      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// ─── LEAVE POLICY ────────────────────────────────────────
+
+model LeavePolicy {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  leaveType      String
+  daysPerYear    Float
+  carryForwardMax Float    @default(0)
+  accrualType    LeaveAccrualType @default(ANNUAL)
+  isPaid         Boolean   @default(true)
+  applicableTo   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  leaveBalances  LeaveBalance[]
+}
+
+// ─── LEAVE BALANCE ───────────────────────────────────────
+
+model LeaveBalance {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  policyId       String
+  policy         LeavePolicy     @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  year           Int
+  allocated      Float
+  used           Float           @default(0)
+  carryForward   Float           @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([employeeId, policyId, year])
+}
+
+// ─── LEAVE REQUEST ───────────────────────────────────────
+
+model LeaveRequest {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type           LeaveType
+  startDate      DateTime
+  endDate        DateTime
+  isHalfDay      Boolean         @default(false)
+  halfDayPeriod  String?
+  totalDays      Float?
+  status         LeaveStatus     @default(PENDING)
+  reason         String?
+  rejectionNote  String?
+  approvedById   String?
+  approvedBy     User?           @relation("LeaveApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// ─── HOLIDAY ─────────────────────────────────────────────
+
+model Holiday {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  date           DateTime
+  isRecurring    Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// ─── SHIFT ───────────────────────────────────────────────
+
+model Shift {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  startTime      String
+  endTime        String
+  workingDays    String[]
+  graceMinutes   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  assignments    ShiftAssignment[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+model ShiftAssignment {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shiftId        String
+  shift          Shift           @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  effectiveFrom  DateTime
+  effectiveTo    DateTime?
+  createdAt      DateTime        @default(now())
+}
+
+// ─── ATTENDANCE ──────────────────────────────────────────
+
+model Attendance {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date           DateTime
+  checkIn        DateTime?
+  checkOut       DateTime?
+  hoursWorked    Float?
+  source         AttendanceSource @default(MANUAL)
+  isLate         Boolean         @default(false)
+  isEarlyOut     Boolean         @default(false)
+  notes          String?
+  locationLat    Float?
+  locationLng    Float?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([organizationId, employeeId, date])
+}
+
+// ─── ATTENDANCE POLICY ───────────────────────────────────
+
+model AttendancePolicy {
+  id              String    @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name            String
+  lateThresholdMins Int     @default(15)
+  earlyOutThresholdMins Int @default(15)
+  overtimeThresholdMins Int @default(30)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// ─── OVERTIME REQUEST ────────────────────────────────────
+
+model OvertimeRequest {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date           DateTime
+  hours          Float
+  reason         String?
+  status         LeaveStatus     @default(PENDING)
+  approvedById   String?
+  approvedBy     User?           @relation("OvertimeApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 // ─── ASSET TYPE ──────────────────────────────────────────
@@ -327,6 +738,9 @@ model Asset {
   category        String
   status          AssetStatus  @default(AVAILABLE)
   serial          String
+  barcode         String?
+  qrCode          String?
+  location        String?
   purchaseDate    DateTime
   vendor          String
   warrantyExpiry  DateTime?
@@ -335,11 +749,16 @@ model Asset {
   totalValue      Float
   currentValue    Float?
   purchaseCost    Float
+  depreciationMethod DepreciationMethod @default(STRAIGHT_LINE)
+  usefulLifeMonths   Int?
+  salvageValue       Float?
   image           String?
   assignments     AssetAssignment[]
   maintenance     MaintenanceRecord[]
   expenses        Expense[]
   documents       AssetDocument[]
+  depreciationEntries DepreciationEntry[]
+  assetTransfers      AssetTransfer[]
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
   deletedAt       DateTime?
@@ -369,20 +788,38 @@ model AssetAssignment {
   updatedAt           DateTime          @updatedAt
 }
 
-// ─── AUDIT LOG ───────────────────────────────────────────
+// ─── ASSET TRANSFER ──────────────────────────────────────
 
-model AuditLog {
-  id             String   @id @default(uuid())
+model AssetTransfer {
+  id             String       @id @default(uuid())
   organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fromBranchId   String?
+  fromBranch     Branch?      @relation("AssetTransferFrom", fields: [fromBranchId], references: [id], onDelete: SetNull)
+  toBranchId     String?
+  toBranch       Branch?      @relation("AssetTransferTo", fields: [toBranchId], references: [id], onDelete: SetNull)
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  transferDate   DateTime
+  reason         String?
+  notes          String?
+  createdAt      DateTime     @default(now())
+}
+
+// ─── DEPRECIATION ENTRY ──────────────────────────────────
+
+model DepreciationEntry {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branchId       String?
-  branch         Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  actorUserId    String?
-  actor          User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
-  action         String
-  entityType     String
-  entityId       String?
-  payload        Json?
-  createdAt      DateTime @default(now())
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  period         String
+  amount         Float
+  bookValue      Float
+  createdAt      DateTime     @default(now())
 }
 
 // ─── MAINTENANCE RECORD ──────────────────────────────────
@@ -432,16 +869,24 @@ model Account {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branchId       String?
   branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  parentId       String?
+  parent         Account?    @relation("AccountHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Account[]   @relation("AccountHierarchy")
   name           String
   code           String
   type           AccountType
   balance        Float       @default(0)
+  openingBalance Float       @default(0)
+  notes          String?
+  isActive       Boolean     @default(true)
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
   debitExpenseCategories ExpenseCategory[] @relation("ExpenseCategoryDebitAccount")
   creditExpenses         Expense[]         @relation("ExpenseCreditAccount")
   journalItems           JournalItem[]
+  bankAccounts           BankAccount[]
+  budgetLines            BudgetLine[]
 
   @@unique([organizationId, branchId, code])
   @@unique([organizationId, branchId, name])
@@ -504,6 +949,11 @@ model Expense {
   rejectedBy            User?            @relation("ExpenseRejectedBy", fields: [rejectedById], references: [id], onDelete: SetNull)
   paidById              String?
   paidBy                User?            @relation("ExpensePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  taxRateId             String?
+  taxRate               TaxRate?         @relation(fields: [taxRateId], references: [id], onDelete: SetNull)
+  taxAmount             Float?
+  isRecurring           Boolean          @default(false)
+  recurringInterval     String?
   submittedAt           DateTime         @default(now())
   approvedAt            DateTime?
   paidAt                DateTime?
@@ -551,25 +1001,139 @@ model ExpenseResponsibilityHistory {
   createdAt         DateTime     @default(now())
 }
 
-// ─── LEAVE REQUEST ───────────────────────────────────────
+// ─── BUDGET ──────────────────────────────────────────────
 
-model LeaveRequest {
-  id             String          @id @default(uuid())
+model Budget {
+  id             String      @id @default(uuid())
   organizationId String
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branchId       String?
-  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  employeeId     String
-  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  type           LeaveType
-  startDate      DateTime
-  endDate        DateTime
-  status         LeaveStatus     @default(PENDING)
-  reason         String?
-  approvedById   String?
-  approvedBy     User?           @relation("LeaveApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  fiscalYear     Int
+  status         BudgetStatus @default(DRAFT)
+  totalAmount    Float
+  currency       String       @default("USD")
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  lines          BudgetLine[]
+}
+
+model BudgetLine {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  budgetId       String
+  budget         Budget      @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  accountId      String?
+  account        Account?    @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  plannedAmount  Float
+  actualAmount   Float       @default(0)
+  period         String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// ─── TAX RATE ────────────────────────────────────────────
+
+model TaxRate {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  rate           Float
+  taxType        String
+  isDefault      Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  expenses       Expense[]
+  invoiceLines   InvoiceLine[]
+  purchaseOrderLines PurchaseOrderLine[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── EXCHANGE RATE ───────────────────────────────────────
+
+model ExchangeRate {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  fromCurrency   String
+  toCurrency     String
+  rate           Float
+  effectiveDate  DateTime
+  createdAt      DateTime  @default(now())
+
+  @@unique([organizationId, fromCurrency, toCurrency, effectiveDate])
+}
+
+// ─── BANK ACCOUNT ────────────────────────────────────────
+
+model BankAccount {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  accountId      String
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  bankName       String
+  accountNumber  String
+  accountHolder  String
+  currency       String    @default("USD")
+  isDefault      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  statements     BankStatement[]
+}
+
+// ─── BANK STATEMENT ──────────────────────────────────────
+
+model BankStatement {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  bankAccountId  String
+  bankAccount    BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  date           DateTime
+  description    String?
+  amount         Float
+  type           BankTxType
+  reference      String?
+  isReconciled   Boolean     @default(false)
+  reconciliation BankReconciliation? @relation(fields: [reconciliationId], references: [id], onDelete: SetNull)
+  reconciliationId String?
+  createdAt      DateTime    @default(now())
+}
+
+// ─── BANK RECONCILIATION ─────────────────────────────────
+
+model BankReconciliation {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  statementDate  DateTime
+  closingBalance Float
+  status         ReconciliationStatus @default(DRAFT)
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  statements     BankStatement[]
 }
 
 // ─── JOURNAL ENTRY ───────────────────────────────────────
@@ -618,9 +1182,118 @@ model JournalItem {
   @@index([organizationId, journalEntryId])
 }
 
-// ─── ATTENDANCE ──────────────────────────────────────────
+// ─── PAYROLL COMPONENT ───────────────────────────────────
 
-model Attendance {
+model PayrollComponent {
+  id             String              @id @default(uuid())
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  type           PayrollComponentType
+  calculationType PayrollCalcType    @default(FIXED)
+  value          Float
+  isActive       Boolean             @default(true)
+  taxable        Boolean             @default(true)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  payslipLines   PayslipLine[]
+  employeeConfigs EmployeePayrollConfig[] @relation("ComponentConfig")
+
+  @@unique([organizationId, branchId, name])
+}
+
+// ─── EMPLOYEE PAYROLL CONFIG ─────────────────────────────
+
+model EmployeePayrollConfig {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeId     String          @unique
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bankAccountName  String?
+  bankAccountNumber String?
+  bankName       String?
+  taxIdentifier  String?
+  components     PayrollComponent[] @relation("ComponentConfig")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// ─── PAYROLL RUN ─────────────────────────────────────────
+
+model PayrollRun {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  period         String
+  startDate      DateTime
+  endDate        DateTime
+  status         PayrollStatus @default(DRAFT)
+  totalGross     Float        @default(0)
+  totalDeductions Float       @default(0)
+  totalNet       Float        @default(0)
+  createdById    String?
+  createdBy      User?        @relation("PayrollCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  processedAt    DateTime?
+  paidAt         DateTime?
+  notes          String?
+  payslips       Payslip[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// ─── PAYSLIP ─────────────────────────────────────────────
+
+model Payslip {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  payrollRunId   String
+  payrollRun     PayrollRun      @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employeeId     String
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  grossSalary    Float
+  totalDeductions Float          @default(0)
+  netSalary      Float
+  paidAt         DateTime?
+  pdfUrl         String?
+  status         PayslipStatus   @default(DRAFT)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  lines          PayslipLine[]
+}
+
+// ─── PAYSLIP LINE ────────────────────────────────────────
+
+model PayslipLine {
+  id                String           @id @default(uuid())
+  organizationId    String
+  organization      Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId          String?
+  branch            Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  payslipId         String
+  payslip           Payslip          @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+  componentId       String?
+  component         PayrollComponent? @relation(fields: [componentId], references: [id], onDelete: SetNull)
+  label             String
+  type              PayrollComponentType
+  amount            Float
+  createdAt         DateTime         @default(now())
+}
+
+// ─── LOAN ────────────────────────────────────────────────
+
+model Loan {
   id             String          @id @default(uuid())
   organizationId String
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -628,11 +1301,1240 @@ model Attendance {
   branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
   employeeId     String
   employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  date           DateTime
-  checkIn        DateTime?
-  checkOut       DateTime?
+  amount         Float
+  remainingAmount Float
+  installments   Int
+  monthlyInstallment Float
+  startDate      DateTime
+  status         LoanStatus      @default(ACTIVE)
+  reason         String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  repayments     LoanRepayment[]
+}
 
-  @@unique([organizationId, employeeId, date])
+model LoanRepayment {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  loanId         String
+  loan           Loan      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  amount         Float
+  period         String
+  paidAt         DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+}
+
+// ─── RECRUITMENT ─────────────────────────────────────────
+
+model RecruitmentStage {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  sortOrder      Int       @default(0)
+  isFinal        Boolean   @default(false)
+  applications   RecruitmentApplication[]
+  createdAt      DateTime  @default(now())
+
+  @@unique([organizationId, branchId, name])
+}
+
+model RecruitmentJob {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  requirements   String?
+  departmentId   String?
+  vacancies      Int       @default(1)
+  status         JobStatus @default(OPEN)
+  publishedAt    DateTime?
+  closingDate    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  applications   RecruitmentApplication[]
+}
+
+model RecruitmentApplication {
+  id             String           @id @default(uuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  jobId          String
+  job            RecruitmentJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stageId        String?
+  stage          RecruitmentStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  applicantName  String
+  applicantEmail String
+  applicantPhone String?
+  resumeUrl      String?
+  coverLetterUrl String?
+  status         ApplicationStatus @default(NEW)
+  rating         Float?
+  notes          String?
+  expectedSalary Float?
+  hiredEmployeeId String?         @unique
+  hiredEmployee  EmployeeProfile? @relation("HiredEmployee", fields: [hiredEmployeeId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  interviews     RecruitmentInterview[]
+}
+
+model RecruitmentInterview {
+  id             String                 @id @default(uuid())
+  organizationId String
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?                @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  applicationId  String
+  application    RecruitmentApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interviewerId  String?
+  interviewer    User?                  @relation("Interviewer", fields: [interviewerId], references: [id], onDelete: SetNull)
+  scheduledAt    DateTime
+  type           InterviewType          @default(IN_PERSON)
+  location       String?
+  meetingLink    String?
+  feedback       String?
+  rating         Float?
+  status         InterviewStatus        @default(SCHEDULED)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+}
+
+// ─── PRODUCT & INVENTORY ─────────────────────────────────
+
+model ProductCategory {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  parentId       String?
+  parent         ProductCategory? @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children       ProductCategory[] @relation("CategoryHierarchy")
+  name           String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  products       Product[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+model Product {
+  id              String          @id @default(uuid())
+  organizationId  String
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  categoryId      String?
+  category        ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name            String
+  sku             String
+  barcode         String?
+  description     String?
+  type            ProductType     @default(STORABLE)
+  unitOfMeasure   String          @default("unit")
+  costPrice       Float           @default(0)
+  salePrice       Float           @default(0)
+  minStockLevel   Float           @default(0)
+  maxStockLevel   Float?
+  reorderPoint    Float?
+  isActive        Boolean         @default(true)
+  imageUrl        String?
+  weight          Float?
+  taxRateId       String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  stockMoves      StockMove[]
+  stockValuations StockValuation[]
+  adjustmentLines InventoryAdjustmentLine[]
+  purchaseLines   PurchaseOrderLine[]
+  salesLines      SalesOrderLine[]
+  invoiceLines    InvoiceLine[]
+  vendorPriceLists VendorPriceList[]
+  warehouseLocations WarehouseLocation[] @relation("LocationProducts")
+
+  @@unique([organizationId, sku])
+}
+
+model Warehouse {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  address        String?
+  isDefault      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  locations      WarehouseLocation[]
+  stockMovesFrom StockMove[] @relation("StockMoveFrom")
+  stockMovesTo   StockMove[] @relation("StockMoveTo")
+  adjustments    InventoryAdjustment[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+model WarehouseLocation {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  warehouseId    String
+  warehouse      Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  name           String
+  products       Product[] @relation("LocationProducts")
+  createdAt      DateTime  @default(now())
+
+  @@unique([warehouseId, name])
+}
+
+model StockMove {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fromWarehouseId String?
+  fromWarehouse  Warehouse?  @relation("StockMoveFrom", fields: [fromWarehouseId], references: [id], onDelete: SetNull)
+  toWarehouseId  String?
+  toWarehouse    Warehouse?  @relation("StockMoveTo", fields: [toWarehouseId], references: [id], onDelete: SetNull)
+  quantity       Float
+  unitCost       Float?
+  type           StockMoveType
+  reference      String?
+  referenceId    String?
+  movedAt        DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+}
+
+model StockValuation {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity       Float
+  unitCost       Float
+  totalValue     Float
+  valuedAt       DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+}
+
+model InventoryAdjustment {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  warehouseId    String
+  warehouse      Warehouse   @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  reason         String?
+  status         AdjustmentStatus @default(DRAFT)
+  adjustedAt     DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  lines          InventoryAdjustmentLine[]
+}
+
+model InventoryAdjustmentLine {
+  id             String              @id @default(uuid())
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  adjustmentId   String
+  adjustment     InventoryAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  expectedQty    Float
+  actualQty      Float
+  difference     Float
+  createdAt      DateTime            @default(now())
+}
+
+// ─── VENDOR & PURCHASE ───────────────────────────────────
+
+model Vendor {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  email          String?
+  phone          String?
+  address        String?
+  taxId          String?
+  currency       String    @default("USD")
+  paymentTerms   String?
+  isActive       Boolean   @default(true)
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  purchaseOrders PurchaseOrder[]
+  priceLists     VendorPriceList[]
+}
+
+model VendorPriceList {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  vendorId       String
+  vendor         Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  unitPrice      Float
+  minQty         Float     @default(1)
+  currency       String    @default("USD")
+  validFrom      DateTime?
+  validTo        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model PurchaseOrder {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  vendorId       String
+  vendor         Vendor      @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  reference      String?
+  status         PurchaseStatus @default(DRAFT)
+  currency       String      @default("USD")
+  totalAmount    Float       @default(0)
+  taxAmount      Float       @default(0)
+  discountAmount Float       @default(0)
+  notes          String?
+  expectedDate   DateTime?
+  approvedAt     DateTime?
+  createdById    String?
+  createdBy      User?       @relation("PurchaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  lines          PurchaseOrderLine[]
+  receipts       GoodsReceipt[]
+}
+
+model PurchaseOrderLine {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  purchaseOrderId String
+  purchaseOrder  PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  description    String?
+  quantity       Float
+  unitPrice      Float
+  discount       Float         @default(0)
+  taxRateId      String?
+  taxRate        TaxRate?      @relation(fields: [taxRateId], references: [id], onDelete: SetNull)
+  taxAmount      Float         @default(0)
+  totalAmount    Float
+  receivedQty    Float         @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model GoodsReceipt {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  purchaseOrderId String
+  purchaseOrder  PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  reference      String?
+  receivedAt     DateTime      @default(now())
+  notes          String?
+  createdAt      DateTime      @default(now())
+  lines          GoodsReceiptLine[]
+}
+
+model GoodsReceiptLine {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  receiptId      String
+  receipt        GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product      @relation(fields: [productId], references: [id])
+  quantity       Float
+  unitCost       Float
+  createdAt      DateTime     @default(now())
+}
+
+// ─── CUSTOMER & SALES ────────────────────────────────────
+
+model Customer {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  email          String?
+  phone          String?
+  address        String?
+  taxId          String?
+  currency       String    @default("USD")
+  paymentTerms   String?
+  creditLimit    Float?
+  isActive       Boolean   @default(true)
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  salesOrders    SalesOrder[]
+  invoices       Invoice[]
+  crmLeads       CrmLead[]
+}
+
+model SalesOrder {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  customerId     String
+  customer       Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  reference      String?
+  status         SalesStatus @default(DRAFT)
+  currency       String      @default("USD")
+  totalAmount    Float       @default(0)
+  taxAmount      Float       @default(0)
+  discountAmount Float       @default(0)
+  notes          String?
+  expectedDate   DateTime?
+  confirmedAt    DateTime?
+  createdById    String?
+  createdBy      User?       @relation("SalesCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  lines          SalesOrderLine[]
+  invoices       Invoice[]
+}
+
+model SalesOrderLine {
+  id             String     @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  salesOrderId   String
+  salesOrder     SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  description    String?
+  quantity       Float
+  unitPrice      Float
+  discount       Float      @default(0)
+  taxAmount      Float      @default(0)
+  totalAmount    Float
+  deliveredQty   Float      @default(0)
+  invoicedQty    Float      @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+// ─── INVOICE ─────────────────────────────────────────────
+
+model Invoice {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesOrderId   String?
+  salesOrder     SalesOrder?   @relation(fields: [salesOrderId], references: [id], onDelete: SetNull)
+  invoiceNumber  String
+  type           InvoiceType   @default(INVOICE)
+  status         InvoiceStatus @default(DRAFT)
+  currency       String        @default("USD")
+  subtotal       Float         @default(0)
+  taxAmount      Float         @default(0)
+  discountAmount Float         @default(0)
+  totalAmount    Float         @default(0)
+  paidAmount     Float         @default(0)
+  dueDate        DateTime?
+  issuedAt       DateTime?
+  paidAt         DateTime?
+  notes          String?
+  createdById    String?
+  createdBy      User?         @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  lines          InvoiceLine[]
+
+  @@unique([organizationId, invoiceNumber])
+}
+
+model InvoiceLine {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  invoiceId      String
+  invoice        Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  description    String
+  quantity       Float
+  unitPrice      Float
+  discount       Float     @default(0)
+  taxRateId      String?
+  taxRate        TaxRate?  @relation(fields: [taxRateId], references: [id], onDelete: SetNull)
+  taxAmount      Float     @default(0)
+  totalAmount    Float
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// ─── CRM ─────────────────────────────────────────────────
+
+model CrmPipeline {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  isDefault      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  stages         CrmStage[]
+  leads          CrmLead[]
+
+  @@unique([organizationId, branchId, name])
+}
+
+model CrmStage {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  pipelineId     String
+  pipeline       CrmPipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  name           String
+  probability    Float       @default(0)
+  sortOrder      Int         @default(0)
+  isFinal        Boolean     @default(false)
+  leads          CrmLead[]
+  createdAt      DateTime    @default(now())
+
+  @@unique([pipelineId, name])
+}
+
+model CrmLead {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  pipelineId     String?
+  pipeline       CrmPipeline? @relation(fields: [pipelineId], references: [id], onDelete: SetNull)
+  stageId        String?
+  stage          CrmStage?   @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  customerId     String?
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedToId   String?
+  assignedTo     User?       @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  title          String
+  contactName    String?
+  contactEmail   String?
+  contactPhone   String?
+  company        String?
+  expectedRevenue Float?
+  probability    Float?
+  status         LeadStatus  @default(NEW)
+  source         String?
+  priority       LeadPriority @default(NORMAL)
+  closedAt       DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  activities     CrmActivity[]
+}
+
+model CrmActivity {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  leadId         String
+  lead           CrmLead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedToId   String?
+  assignedTo     User?         @relation("ActivityAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  type           ActivityType
+  subject        String
+  notes          String?
+  dueDate        DateTime?
+  completedAt    DateTime?
+  status         ActivityStatus @default(PLANNED)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+// ─── PROJECT MANAGEMENT ──────────────────────────────────
+
+model Project {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  managerId      String?
+  manager        User?         @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  name           String
+  description    String?
+  status         ProjectStatus @default(PLANNING)
+  startDate      DateTime?
+  endDate        DateTime?
+  budget         Float?
+  currency       String        @default("USD")
+  progress       Float         @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  tasks          ProjectTask[]
+  milestones     ProjectMilestone[]
+  timesheets     ProjectTimesheet[]
+}
+
+model ProjectMilestone {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  projectId      String
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name           String
+  dueDate        DateTime?
+  isCompleted    Boolean       @default(false)
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  tasks          ProjectTask[]
+}
+
+model ProjectTask {
+  id             String           @id @default(uuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  projectId      String
+  project        Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId    String?
+  milestone      ProjectMilestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  parentId       String?
+  parent         ProjectTask?     @relation("TaskHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  subtasks       ProjectTask[]    @relation("TaskHierarchy")
+  assigneeId     String?
+  assignee       User?            @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  status         TaskStatus       @default(TODO)
+  priority       TaskPriority     @default(NORMAL)
+  estimatedHours Float?
+  loggedHours    Float            @default(0)
+  dueDate        DateTime?
+  completedAt    DateTime?
+  sortOrder      Int              @default(0)
+  tags           String[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  timesheets     ProjectTimesheet[]
+}
+
+model ProjectTimesheet {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId         String?
+  task           ProjectTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  employeeId     String?
+  employee       EmployeeProfile? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  date           DateTime
+  hours          Float
+  description    String?
+  isBillable     Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// ─── FLEET MANAGEMENT ────────────────────────────────────
+
+model FleetVehicle {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  make           String
+  model          String
+  year           Int
+  plateNumber    String
+  vin            String?
+  color          String?
+  status         VehicleStatus @default(AVAILABLE)
+  mileage        Float     @default(0)
+  fuelType       String?
+  imageUrl       String?
+  purchaseDate   DateTime?
+  purchaseCost   Float?
+  insuranceExpiry DateTime?
+  registrationExpiry DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  contracts      FleetContract[]
+  fuelLogs       FleetFuelLog[]
+  serviceLogs    FleetServiceLog[]
+
+  @@unique([organizationId, plateNumber])
+}
+
+model FleetContract {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  vehicleId      String
+  vehicle        FleetVehicle    @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  employeeId     String?
+  employee       EmployeeProfile? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  startDate      DateTime
+  endDate        DateTime?
+  dailyAllowance Float?
+  notes          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model FleetFuelLog {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  vehicleId      String
+  vehicle        FleetVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  date           DateTime
+  liters         Float
+  costPerLiter   Float
+  totalCost      Float
+  odometer       Float
+  createdAt      DateTime     @default(now())
+}
+
+model FleetServiceLog {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  vehicleId      String
+  vehicle        FleetVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceType    String
+  description    String?
+  vendor         String?
+  cost           Float
+  odometer       Float
+  servicedAt     DateTime
+  nextServiceDue DateTime?
+  createdAt      DateTime     @default(now())
+}
+
+// ─── AUDIT LOG ───────────────────────────────────────────
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  organizationId String
+  branchId       String?
+  branch         Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  actorUserId    String?
+  actor          User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action         String
+  entityType     String
+  entityId       String?
+  payload        Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+}
+
+// ─── NOTIFICATION ────────────────────────────────────────
+
+model Notification {
+  id             String           @id @default(uuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           String
+  title          String
+  body           String?
+  entityType     String?
+  entityId       String?
+  isRead         Boolean          @default(false)
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+}
+
+model NotificationSetting {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventType      String
+  inApp          Boolean   @default(true)
+  email          Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, eventType])
+}
+
+// ─── ORG SETTINGS ────────────────────────────────────────
+
+model OrgSetting {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  key            String
+  value          String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([organizationId, branchId, key])
+}
+
+// ─── INVITATION ──────────────────────────────────────────
+
+model Invitation {
+  id             String          @id @default(uuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  email          String
+  roleId         String?
+  token          String          @unique @default(uuid())
+  status         InvitationStatus @default(PENDING)
+  invitedById    String?
+  invitedBy      User?           @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime        @default(now())
+}
+
+// ─── DOCUMENT TEMPLATE ───────────────────────────────────
+
+model DocumentTemplate {
+  id             String    @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name           String
+  type           String
+  content        String
+  variables      Json?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([organizationId, branchId, name, type])
+}
+
+// ─── CUSTOM FIELDS ───────────────────────────────────────
+
+model CustomField {
+  id             String     @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  entityType     String
+  fieldName      String
+  fieldType      CustomFieldType
+  options        Json?
+  isRequired     Boolean    @default(false)
+  sortOrder      Int        @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  values         CustomFieldValue[]
+
+  @@unique([organizationId, entityType, fieldName])
+}
+
+model CustomFieldValue {
+  id             String      @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId       String?
+  branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  fieldId        String
+  field          CustomField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  entityId       String
+  value          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([fieldId, entityId])
+}
+
+// ─── ENUMS ───────────────────────────────────────────────
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+}
+
+enum BranchStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum ExpenseType {
+  COMPANY_EXPENSE
+  REIMBURSEMENT
+}
+
+enum AssetStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+  LOST
+}
+
+enum PhysicalCondition {
+  BRAND_NEW
+  EXCELLENT
+  GOOD
+  MINOR_SCRATCHES
+  DAMAGED
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+enum JournalEntryStatus {
+  DRAFT
+  POSTED
+}
+
+enum LeaveType {
+  SICK
+  ANNUAL
+  UNPAID
+  MATERNITY
+  PATERNITY
+  CASUAL
+  COMPENSATORY
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveAccrualType {
+  ANNUAL
+  MONTHLY
+  BIANNUAL
+}
+
+enum OnboardingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ReviewStatus {
+  DRAFT
+  SUBMITTED
+  ACKNOWLEDGED
+}
+
+enum GoalStatus {
+  IN_PROGRESS
+  ACHIEVED
+  MISSED
+}
+
+enum AttendanceSource {
+  MANUAL
+  BIOMETRIC
+  APP
+  GEOFENCE
+}
+
+enum DepreciationMethod {
+  STRAIGHT_LINE
+  DECLINING_BALANCE
+  UNITS_OF_PRODUCTION
+}
+
+enum BudgetStatus {
+  DRAFT
+  APPROVED
+  CLOSED
+}
+
+enum PayrollComponentType {
+  EARNING
+  DEDUCTION
+  TAX
+}
+
+enum PayrollCalcType {
+  FIXED
+  PERCENTAGE
+  FORMULA
+}
+
+enum PayrollStatus {
+  DRAFT
+  PROCESSING
+  PROCESSED
+  PAID
+  CANCELLED
+}
+
+enum PayslipStatus {
+  DRAFT
+  CONFIRMED
+  PAID
+}
+
+enum LoanStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum JobStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  NEW
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+enum InterviewType {
+  IN_PERSON
+  VIDEO
+  PHONE
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ProductType {
+  STORABLE
+  CONSUMABLE
+  SERVICE
+}
+
+enum StockMoveType {
+  IN
+  OUT
+  INTERNAL
+  ADJUSTMENT
+}
+
+enum AdjustmentStatus {
+  DRAFT
+  VALIDATED
+  CANCELLED
+}
+
+enum PurchaseStatus {
+  DRAFT
+  SENT
+  CONFIRMED
+  RECEIVED
+  CANCELLED
+}
+
+enum SalesStatus {
+  DRAFT
+  CONFIRMED
+  DELIVERED
+  CANCELLED
+}
+
+enum InvoiceType {
+  INVOICE
+  CREDIT_NOTE
+  DEBIT_NOTE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFIED
+  PROPOSITION
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  TASK
+  DEMO
+  FOLLOW_UP
+}
+
+enum ActivityStatus {
+  PLANNED
+  DONE
+  CANCELLED
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+}
+
+enum BankTxType {
+  CREDIT
+  DEBIT
+}
+
+enum ReconciliationStatus {
+  DRAFT
+  VALIDATED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum CustomFieldType {
+  TEXT
+  NUMBER
+  DATE
+  BOOLEAN
+  SELECT
+  MULTI_SELECT
 }

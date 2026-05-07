@@ -6,40 +6,52 @@ import { createTenantToken, TENANT_COOKIE_NAME, TENANT_MAX_AGE_SECONDS } from "@
 
 export async function POST(request: Request) {
   try {
-    // Get organization context from middleware headers
+    const body = await request.json();
+    const { email, password, subdomain: bodySubdomain } = body;
+
+    // Get organization context from middleware headers or request body
     const orgId = request.headers.get("x-organization-id");
-    const subdomain = request.headers.get("x-subdomain");
-    
-    if (!orgId || !subdomain) {
-      return Response.json({ error: "Invalid organization context" }, { status: 400 });
+    const subdomain = request.headers.get("x-subdomain") || bodySubdomain;
+
+    if (!subdomain) {
+      return Response.json({ error: "Subdomain is required" }, { status: 400 });
+    }
+
+    // If orgId not in headers, fetch from subdomain
+    let finalOrgId = orgId;
+    if (!finalOrgId) {
+      const org = await masterPrisma.organization.findUnique({
+        where: { subdomain },
+      });
+      if (!org) {
+        return Response.json({ error: "Organization not found" }, { status: 404 });
+      }
+      finalOrgId = org.id;
+    }
+
+    if (!email || !password) {
+      return Response.json({ error: "Email and password required" }, { status: 400 });
     }
 
     // Get organization to find tenant DB URL
     const org = await masterPrisma.organization.findUnique({
-      where: { id: orgId },
+      where: { id: finalOrgId },
     });
 
     if (!org) {
       return Response.json({ error: "Organization not found" }, { status: 404 });
     }
 
-    const { email, password } = await request.json();
-    if (!email || !password) {
-      return Response.json({ error: "Email and password required" }, { status: 400 });
-    }
-
     // Create tenant DB client dynamically
     const tenantPrisma = createTenantClient(org.dbUrl);
 
-    // Find user with role
+    // Find user
     const user = await tenantPrisma.user.findFirst({
       where: {
-        organizationId: orgId,
+        organizationId: finalOrgId,
         email,
+        status: "ACTIVE",
         deletedAt: null,
-      },
-      include: {
-        role: true,
       },
     });
 
@@ -52,19 +64,34 @@ export async function POST(request: Request) {
       return Response.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    // Fetch role and branch separately
+    const [role, branch] = await Promise.all([
+      user.roleId ? tenantPrisma.role.findUnique({ where: { id: user.roleId } }) : null,
+      user.branchId ? tenantPrisma.branch.findUnique({ where: { id: user.branchId } }) : null,
+    ]);
+
+    if (branch && branch.status !== "ACTIVE") {
+      return Response.json({ error: "Your branch is archived" }, { status: 403 });
+    }
+
     // Parse permissions from role
-    const permissions = (user.role.permissions as Record<string, boolean>) || {};
+    const permissions = (role?.permissions as Record<string, boolean>) || {};
 
     // Create session token
     const token = await createTenantToken({
       userId: user.id,
       email: user.email,
       name: user.name,
-      organizationId: orgId,
+      organizationId: finalOrgId,
       branchId: user.branchId,
       roleId: user.roleId,
-      roleName: user.role.name,
+      roleName: role?.name || "Unknown",
       permissions,
+    });
+
+    await tenantPrisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
     });
 
     // Set cookie
@@ -84,7 +111,7 @@ export async function POST(request: Request) {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role.name,
+        role: role?.name || "Unknown",
         branchId: user.branchId,
       },
     });

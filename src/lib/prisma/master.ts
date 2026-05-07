@@ -7,7 +7,7 @@ function createMasterClient() {
   const adapter = new PrismaPg({
     connectionString: process.env.MASTER_DATABASE_URL!,
   });
-  return new PrismaClient({ adapter } as never);
+  return new PrismaClient({ adapter });
 }
 
 export const masterPrisma: PrismaClient =

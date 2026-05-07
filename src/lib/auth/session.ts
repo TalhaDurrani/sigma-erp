@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify, JWTPayload } from "jose";
+import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 
 const SECRET = new TextEncoder().encode(
   process.env.SESSION_SECRET ?? "sigma-erp-fallback-secret-min-32-chars-long"
@@ -7,7 +7,7 @@ const SECRET = new TextEncoder().encode(
 export const COOKIE_NAME = "sigma_sa_session";
 export const MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-export interface SessionPayload {
+export interface SessionPayload extends JWTPayload {
   adminId: string;
   email: string;
   name: string;

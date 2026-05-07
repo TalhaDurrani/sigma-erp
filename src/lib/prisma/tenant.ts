@@ -4,7 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 // Factory function to create tenant client with dynamic DB URL
 export function createTenantClient(connectionString: string): PrismaClient {
   const adapter = new PrismaPg({ connectionString });
-  return new PrismaClient({ adapter } as never);
+  return new PrismaClient({ adapter });
 }
 
 // For seed and scripts that need a singleton

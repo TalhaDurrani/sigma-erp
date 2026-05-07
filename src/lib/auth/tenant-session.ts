@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 
 const TENANT_SECRET = new TextEncoder().encode(
   process.env.TENANT_SESSION_SECRET ?? "sigma-tenant-fallback-secret-min-32-chars"
@@ -7,7 +7,7 @@ const TENANT_SECRET = new TextEncoder().encode(
 export const TENANT_COOKIE_NAME = "sigma_tenant_session";
 export const TENANT_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day
 
-export interface TenantSessionPayload {
+export interface TenantSessionPayload extends JWTPayload {
   userId: string;
   email: string;
   name: string;

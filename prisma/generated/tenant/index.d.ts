@@ -142,6 +142,22 @@ export namespace $Enums {
 export type EmploymentStatus = (typeof EmploymentStatus)[keyof typeof EmploymentStatus]
 
 
+export const BranchStatus: {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED'
+};
+
+export type BranchStatus = (typeof BranchStatus)[keyof typeof BranchStatus]
+
+
+export const UserStatus: {
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED'
+};
+
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
 export const ExpenseStatus: {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
@@ -223,6 +239,14 @@ export type LeaveStatus = (typeof LeaveStatus)[keyof typeof LeaveStatus]
 export type EmploymentStatus = $Enums.EmploymentStatus
 
 export const EmploymentStatus: typeof $Enums.EmploymentStatus
+
+export type BranchStatus = $Enums.BranchStatus
+
+export const BranchStatus: typeof $Enums.BranchStatus
+
+export type UserStatus = $Enums.UserStatus
+
+export const UserStatus: typeof $Enums.UserStatus
 
 export type ExpenseStatus = $Enums.ExpenseStatus
 
@@ -4038,6 +4062,8 @@ export namespace Prisma {
     name: string | null
     location: string | null
     isHeadOffice: boolean | null
+    status: $Enums.BranchStatus | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -4048,6 +4074,8 @@ export namespace Prisma {
     name: string | null
     location: string | null
     isHeadOffice: boolean | null
+    status: $Enums.BranchStatus | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -4058,6 +4086,8 @@ export namespace Prisma {
     name: number
     location: number
     isHeadOffice: number
+    status: number
+    archivedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -4070,6 +4100,8 @@ export namespace Prisma {
     name?: true
     location?: true
     isHeadOffice?: true
+    status?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -4080,6 +4112,8 @@ export namespace Prisma {
     name?: true
     location?: true
     isHeadOffice?: true
+    status?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -4090,6 +4124,8 @@ export namespace Prisma {
     name?: true
     location?: true
     isHeadOffice?: true
+    status?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -4173,6 +4209,8 @@ export namespace Prisma {
     name: string
     location: string | null
     isHeadOffice: boolean
+    status: $Enums.BranchStatus
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: BranchCountAggregateOutputType | null
@@ -4200,6 +4238,8 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     isHeadOffice?: boolean
+    status?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -4233,6 +4273,8 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     isHeadOffice?: boolean
+    status?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -4244,6 +4286,8 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     isHeadOffice?: boolean
+    status?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -4255,11 +4299,13 @@ export namespace Prisma {
     name?: boolean
     location?: boolean
     isHeadOffice?: boolean
+    status?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type BranchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "name" | "location" | "isHeadOffice" | "createdAt" | "updatedAt", ExtArgs["result"]["branch"]>
+  export type BranchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "name" | "location" | "isHeadOffice" | "status" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["branch"]>
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     users?: boolean | Branch$usersArgs<ExtArgs>
@@ -4324,6 +4370,8 @@ export namespace Prisma {
       name: string
       location: string | null
       isHeadOffice: boolean
+      status: $Enums.BranchStatus
+      archivedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["branch"]>
@@ -4776,6 +4824,8 @@ export namespace Prisma {
     readonly name: FieldRef<"Branch", 'String'>
     readonly location: FieldRef<"Branch", 'String'>
     readonly isHeadOffice: FieldRef<"Branch", 'Boolean'>
+    readonly status: FieldRef<"Branch", 'BranchStatus'>
+    readonly archivedAt: FieldRef<"Branch", 'DateTime'>
     readonly createdAt: FieldRef<"Branch", 'DateTime'>
     readonly updatedAt: FieldRef<"Branch", 'DateTime'>
   }
@@ -8498,6 +8548,8 @@ export namespace Prisma {
     name: string | null
     email: string | null
     passwordHash: string | null
+    status: $Enums.UserStatus | null
+    lastLoginAt: Date | null
     roleId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -8511,6 +8563,8 @@ export namespace Prisma {
     name: string | null
     email: string | null
     passwordHash: string | null
+    status: $Enums.UserStatus | null
+    lastLoginAt: Date | null
     roleId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -8524,6 +8578,8 @@ export namespace Prisma {
     name: number
     email: number
     passwordHash: number
+    status: number
+    lastLoginAt: number
     roleId: number
     createdAt: number
     updatedAt: number
@@ -8539,6 +8595,8 @@ export namespace Prisma {
     name?: true
     email?: true
     passwordHash?: true
+    status?: true
+    lastLoginAt?: true
     roleId?: true
     createdAt?: true
     updatedAt?: true
@@ -8552,6 +8610,8 @@ export namespace Prisma {
     name?: true
     email?: true
     passwordHash?: true
+    status?: true
+    lastLoginAt?: true
     roleId?: true
     createdAt?: true
     updatedAt?: true
@@ -8565,6 +8625,8 @@ export namespace Prisma {
     name?: true
     email?: true
     passwordHash?: true
+    status?: true
+    lastLoginAt?: true
     roleId?: true
     createdAt?: true
     updatedAt?: true
@@ -8651,6 +8713,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status: $Enums.UserStatus
+    lastLoginAt: Date | null
     roleId: string
     createdAt: Date
     updatedAt: Date
@@ -8681,6 +8745,8 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     passwordHash?: boolean
+    status?: boolean
+    lastLoginAt?: boolean
     roleId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8713,6 +8779,8 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     passwordHash?: boolean
+    status?: boolean
+    lastLoginAt?: boolean
     roleId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8729,6 +8797,8 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     passwordHash?: boolean
+    status?: boolean
+    lastLoginAt?: boolean
     roleId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8745,13 +8815,15 @@ export namespace Prisma {
     name?: boolean
     email?: boolean
     passwordHash?: boolean
+    status?: boolean
+    lastLoginAt?: boolean
     roleId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deletedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "branchId" | "name" | "email" | "passwordHash" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "branchId" | "name" | "email" | "passwordHash" | "status" | "lastLoginAt" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     branch?: boolean | User$branchArgs<ExtArgs>
@@ -8813,6 +8885,8 @@ export namespace Prisma {
       name: string
       email: string
       passwordHash: string
+      status: $Enums.UserStatus
+      lastLoginAt: Date | null
       roleId: string
       createdAt: Date
       updatedAt: Date
@@ -9264,6 +9338,8 @@ export namespace Prisma {
     readonly name: FieldRef<"User", 'String'>
     readonly email: FieldRef<"User", 'String'>
     readonly passwordHash: FieldRef<"User", 'String'>
+    readonly status: FieldRef<"User", 'UserStatus'>
+    readonly lastLoginAt: FieldRef<"User", 'DateTime'>
     readonly roleId: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
@@ -34285,6 +34361,8 @@ export namespace Prisma {
     name: 'name',
     location: 'location',
     isHeadOffice: 'isHeadOffice',
+    status: 'status',
+    archivedAt: 'archivedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -34326,6 +34404,8 @@ export namespace Prisma {
     name: 'name',
     email: 'email',
     passwordHash: 'passwordHash',
+    status: 'status',
+    lastLoginAt: 'lastLoginAt',
     roleId: 'roleId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -34756,6 +34836,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'BranchStatus'
+   */
+  export type EnumBranchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BranchStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'BranchStatus[]'
+   */
+  export type ListEnumBranchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BranchStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -34780,6 +34874,20 @@ export namespace Prisma {
    * Reference to a field of type 'QueryMode'
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+  /**
+   * Reference to a field of type 'UserStatus'
+   */
+  export type EnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'UserStatus[]'
+   */
+  export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus[]'>
     
 
 
@@ -34949,6 +35057,8 @@ export namespace Prisma {
     name?: StringFilter<"Branch"> | string
     location?: StringNullableFilter<"Branch"> | string | null
     isHeadOffice?: BoolFilter<"Branch"> | boolean
+    status?: EnumBranchStatusFilter<"Branch"> | $Enums.BranchStatus
+    archivedAt?: DateTimeNullableFilter<"Branch"> | Date | string | null
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -34981,6 +35091,8 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrderInput | SortOrder
     isHeadOffice?: SortOrder
+    status?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
@@ -35017,6 +35129,8 @@ export namespace Prisma {
     name?: StringFilter<"Branch"> | string
     location?: StringNullableFilter<"Branch"> | string | null
     isHeadOffice?: BoolFilter<"Branch"> | boolean
+    status?: EnumBranchStatusFilter<"Branch"> | $Enums.BranchStatus
+    archivedAt?: DateTimeNullableFilter<"Branch"> | Date | string | null
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -35049,6 +35163,8 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrderInput | SortOrder
     isHeadOffice?: SortOrder
+    status?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: BranchCountOrderByAggregateInput
@@ -35065,6 +35181,8 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Branch"> | string
     location?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     isHeadOffice?: BoolWithAggregatesFilter<"Branch"> | boolean
+    status?: EnumBranchStatusWithAggregatesFilter<"Branch"> | $Enums.BranchStatus
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"Branch"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
   }
@@ -35275,6 +35393,8 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
+    status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
+    lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     roleId?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -35306,6 +35426,8 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    status?: SortOrder
+    lastLoginAt?: SortOrderInput | SortOrder
     roleId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35341,6 +35463,8 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
+    status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
+    lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     roleId?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -35372,6 +35496,8 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    status?: SortOrder
+    lastLoginAt?: SortOrderInput | SortOrder
     roleId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35391,6 +35517,8 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"User"> | string
     email?: StringWithAggregatesFilter<"User"> | string
     passwordHash?: StringWithAggregatesFilter<"User"> | string
+    status?: EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+    lastLoginAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     roleId?: StringWithAggregatesFilter<"User"> | string
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -37395,6 +37523,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -37427,6 +37557,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -37457,6 +37589,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -37489,6 +37623,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -37520,6 +37656,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -37529,6 +37667,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -37539,6 +37679,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -37778,6 +37920,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -37808,6 +37952,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37834,6 +37980,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -37864,6 +38012,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37892,6 +38042,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37903,6 +38055,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -37915,6 +38069,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39999,6 +40155,24 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type EnumBranchStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BranchStatus | EnumBranchStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBranchStatusFilter<$PrismaModel> | $Enums.BranchStatus
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -40241,6 +40415,8 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     isHeadOffice?: SortOrder
+    status?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -40251,6 +40427,8 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     isHeadOffice?: SortOrder
+    status?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -40261,6 +40439,8 @@ export namespace Prisma {
     name?: SortOrder
     location?: SortOrder
     isHeadOffice?: SortOrder
+    status?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -40307,6 +40487,30 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type EnumBranchStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BranchStatus | EnumBranchStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBranchStatusWithAggregatesFilter<$PrismaModel> | $Enums.BranchStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBranchStatusFilter<$PrismaModel>
+    _max?: NestedEnumBranchStatusFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -40454,15 +40658,11 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  export type EnumUserStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusFilter<$PrismaModel> | $Enums.UserStatus
   }
 
   export type RoleScalarRelationFilter = {
@@ -40487,6 +40687,8 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    status?: SortOrder
+    lastLoginAt?: SortOrder
     roleId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -40500,6 +40702,8 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    status?: SortOrder
+    lastLoginAt?: SortOrder
     roleId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -40513,24 +40717,22 @@ export namespace Prisma {
     name?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
+    status?: SortOrder
+    lastLoginAt?: SortOrder
     roleId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  export type EnumUserStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumUserStatusFilter<$PrismaModel>
+    _max?: NestedEnumUserStatusFilter<$PrismaModel>
   }
 
   export type UserNullableScalarRelationFilter = {
@@ -42131,6 +42333,14 @@ export namespace Prisma {
 
   export type BoolFieldUpdateOperationsInput = {
     set?: boolean
+  }
+
+  export type EnumBranchStatusFieldUpdateOperationsInput = {
+    set?: $Enums.BranchStatus
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type DateTimeFieldUpdateOperationsInput = {
@@ -43857,8 +44067,8 @@ export namespace Prisma {
     connect?: JournalEntryWhereUniqueInput | JournalEntryWhereUniqueInput[]
   }
 
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
+  export type EnumUserStatusFieldUpdateOperationsInput = {
+    set?: $Enums.UserStatus
   }
 
   export type OrganizationUpdateOneRequiredWithoutUsersNestedInput = {
@@ -46548,6 +46758,24 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type NestedEnumBranchStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BranchStatus | EnumBranchStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBranchStatusFilter<$PrismaModel> | $Enums.BranchStatus
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -46623,6 +46851,30 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedEnumBranchStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BranchStatus | EnumBranchStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BranchStatus[] | ListEnumBranchStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBranchStatusWithAggregatesFilter<$PrismaModel> | $Enums.BranchStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBranchStatusFilter<$PrismaModel>
+    _max?: NestedEnumBranchStatusFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -46660,29 +46912,21 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  export type NestedEnumUserStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusFilter<$PrismaModel> | $Enums.UserStatus
   }
 
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  export type NestedEnumUserStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumUserStatusFilter<$PrismaModel>
+    _max?: NestedEnumUserStatusFilter<$PrismaModel>
   }
 
   export type NestedFloatFilter<$PrismaModel = never> = {
@@ -46987,6 +47231,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -47015,6 +47261,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -47951,6 +48199,8 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
+    status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
+    lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     roleId?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -48640,6 +48890,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -48671,6 +48923,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -48705,6 +48959,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -48734,6 +48990,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -48780,6 +49038,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -48811,6 +49071,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -48856,6 +49118,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserCreateNestedManyWithoutBranchInput
@@ -48886,6 +49150,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -48926,6 +49192,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -48954,6 +49222,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49756,6 +50026,8 @@ export namespace Prisma {
     name?: StringFilter<"Branch"> | string
     location?: StringNullableFilter<"Branch"> | string | null
     isHeadOffice?: BoolFilter<"Branch"> | boolean
+    status?: EnumBranchStatusFilter<"Branch"> | $Enums.BranchStatus
+    archivedAt?: DateTimeNullableFilter<"Branch"> | Date | string | null
     createdAt?: DateTimeFilter<"Branch"> | Date | string
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
   }
@@ -50136,6 +50408,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -50167,6 +50441,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     employeeProfiles?: EmployeeProfileUncheckedCreateNestedManyWithoutBranchInput
@@ -51199,6 +51475,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -51230,6 +51508,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeProfiles?: EmployeeProfileUncheckedUpdateManyWithoutBranchNestedInput
@@ -51664,6 +51944,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -51695,6 +51977,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -51729,6 +52013,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -51758,6 +52044,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52100,6 +52388,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -52131,6 +52421,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -52171,6 +52463,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -52200,6 +52494,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52356,6 +52652,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -52387,6 +52685,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -52653,6 +52953,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -52684,6 +52986,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -52828,6 +53132,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -52859,6 +53165,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -52893,6 +53201,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -52922,6 +53232,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -53010,6 +53322,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -53039,6 +53353,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -53295,6 +53611,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -53326,6 +53644,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -53366,6 +53686,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -53395,6 +53717,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53501,6 +53825,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -53530,6 +53856,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53686,6 +54014,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -53717,6 +54047,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -54030,6 +54362,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -54061,6 +54395,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -54382,6 +54718,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -54413,6 +54751,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -54593,6 +54933,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -54624,6 +54966,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -54736,6 +55080,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -54767,6 +55113,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -55104,6 +55452,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -55135,6 +55485,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -55326,6 +55678,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -55357,6 +55711,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -55611,6 +55967,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -55642,6 +56000,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -55819,6 +56179,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -55850,6 +56212,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -55884,6 +56248,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -55913,6 +56279,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -55954,6 +56322,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -55985,6 +56355,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -56025,6 +56397,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -56054,6 +56428,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -56146,6 +56522,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -56177,6 +56555,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -56432,6 +56812,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -56463,6 +56845,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -56638,6 +57022,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -56669,6 +57055,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -56844,6 +57232,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -56875,6 +57265,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -57034,6 +57426,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -57065,6 +57459,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -57329,6 +57725,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -57360,6 +57758,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -57504,6 +57904,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -57535,6 +57937,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -57766,6 +58170,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -57797,6 +58203,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -57948,6 +58356,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -57979,6 +58389,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -58038,6 +58450,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58067,6 +58481,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58097,6 +58513,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58126,6 +58544,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58156,6 +58576,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58185,6 +58607,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58373,6 +58797,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58402,6 +58828,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58432,6 +58860,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58461,6 +58891,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58491,6 +58923,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -58520,6 +58954,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58696,6 +59132,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -58727,6 +59165,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -58798,6 +59238,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -58827,6 +59269,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -58863,6 +59307,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -58892,6 +59338,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -58928,6 +59376,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -58957,6 +59407,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59175,6 +59627,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -59204,6 +59658,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59240,6 +59696,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -59269,6 +59727,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59305,6 +59765,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -59334,6 +59796,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59458,6 +59922,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -59489,6 +59955,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -59598,6 +60066,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -59627,6 +60097,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59741,6 +60213,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -59772,6 +60246,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -59893,6 +60369,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -59922,6 +60400,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -60014,6 +60494,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -60045,6 +60527,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -60154,6 +60638,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -60183,6 +60669,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -60297,6 +60785,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -60328,6 +60818,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -60449,6 +60941,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60478,6 +60972,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -60570,6 +61066,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -60601,6 +61099,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -60714,6 +61214,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -60743,6 +61245,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -60857,6 +61361,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -60888,6 +61394,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -61013,6 +61521,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -61042,6 +61552,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61134,6 +61646,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -61165,6 +61679,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -61199,6 +61715,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -61228,6 +61746,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -61258,6 +61778,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -61287,6 +61809,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -61437,6 +61961,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -61468,6 +61994,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -61508,6 +62036,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -61537,6 +62067,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61573,6 +62105,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -61602,6 +62136,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61710,6 +62246,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -61741,6 +62279,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -61927,6 +62467,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -61958,6 +62500,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -62134,6 +62678,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutBranchesInput
@@ -62165,6 +62711,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutBranchInput
@@ -62362,6 +62910,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutBranchesNestedInput
@@ -62393,6 +62943,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -62508,6 +63060,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -62797,6 +63351,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62825,6 +63381,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -62852,6 +63410,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -63749,6 +64309,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -63759,6 +64321,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63788,6 +64352,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63815,6 +64381,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63825,6 +64393,8 @@ export namespace Prisma {
     name: string
     location?: string | null
     isHeadOffice?: boolean
+    status?: $Enums.BranchStatus
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -63835,6 +64405,8 @@ export namespace Prisma {
     name: string
     email: string
     passwordHash: string
+    status?: $Enums.UserStatus
+    lastLoginAt?: Date | string | null
     roleId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -64105,6 +64677,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutBranchNestedInput
@@ -64135,6 +64709,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutBranchNestedInput
@@ -64165,6 +64741,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
     isHeadOffice?: BoolFieldUpdateOperationsInput | boolean
+    status?: EnumBranchStatusFieldUpdateOperationsInput | $Enums.BranchStatus
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -64174,6 +64752,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64202,6 +64782,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -64229,6 +64811,8 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     roleId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

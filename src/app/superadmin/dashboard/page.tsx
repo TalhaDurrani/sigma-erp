@@ -3,8 +3,24 @@
 import { useEffect, useState } from "react";
 import { Users, Building2, AlertTriangle, Clock } from "lucide-react";
 
+type RecentOrg = {
+  id: string;
+  name: string;
+  subdomain: string;
+  status: "ACTIVE" | "SUSPENDED" | "EXPIRED";
+  createdAt: string;
+};
+
+type DashboardStats = {
+  total: number;
+  active: number;
+  suspended: number;
+  expired: number;
+  recentOrgs: RecentOrg[];
+};
+
 export default function DashboardPage() {
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
 
   useEffect(() => {
     fetch("/api/superadmin/stats")
@@ -24,21 +40,21 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Dashboard</h1>
-        <p className="text-zinc-500 mt-2">Overview of platform metrics and recent activity.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)]">Dashboard</h1>
+        <p className="text-[var(--foreground-muted)] mt-2">Overview of platform metrics and recent activity.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((card) => (
-          <div key={card.title} className="bg-white dark:bg-zinc-900 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm transition-all hover:shadow-md">
-            <div className="p-6">
+          <div key={card.title} className="glass-card overflow-hidden rounded-2xl transition-all hover:bg-[var(--surface-muted)]">
+            <div className="p-5">
               <div className="flex items-center">
-                <div className={`flex-shrink-0 p-3 rounded-lg ${card.bg}`}>
-                  <card.icon className={`w-6 h-6 ${card.color}`} />
+                <div className={`flex-shrink-0 p-3 rounded-xl ${card.bg}`}>
+                  <card.icon className={`w-5 h-5 ${card.color}`} />
                 </div>
                 <div className="ml-4 w-0 flex-1">
-                  <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400 truncate">{card.title}</dt>
-                  <dd className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">{card.value}</dd>
+                  <dt className="text-xs font-semibold text-[var(--foreground-muted)] uppercase tracking-wider truncate">{card.title}</dt>
+                  <dd className="text-2xl font-bold text-[var(--foreground)] mt-0.5">{card.value}</dd>
                 </div>
               </div>
             </div>
@@ -46,33 +62,33 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 shadow-sm rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">Recent Organizations</h3>
+      <div className="glass-card overflow-hidden rounded-2xl">
+        <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--surface-muted)]">
+          <h3 className="text-sm font-bold text-[var(--foreground)]">Recent Organizations</h3>
         </div>
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <ul className="divide-y divide-[var(--border)]">
           {stats.recentOrgs.length === 0 ? (
-            <li className="px-6 py-8 text-center text-zinc-500">No organizations found.</li>
+            <li className="px-6 py-8 text-center text-[var(--foreground-muted)] text-sm">No organizations found.</li>
           ) : (
-            stats.recentOrgs.map((org: any) => (
-              <li key={org.id} className="px-6 py-5 flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+            stats.recentOrgs.map((org) => (
+              <li key={org.id} className="px-6 py-4 flex items-center justify-between hover:bg-[var(--surface-muted)] transition-all group">
                 <div className="flex items-center">
-                  <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center font-semibold text-zinc-700 dark:text-zinc-300">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--surface-strong)] border border-[var(--border)] flex items-center justify-center font-bold text-[rgb(var(--accent))]">
                     {org.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">{org.name}</p>
-                    <p className="text-xs text-zinc-500 mt-1">{org.subdomain}.sigma-erp.com</p>
+                    <p className="text-sm font-bold text-[var(--foreground)]">{org.name}</p>
+                    <p className="text-[10px] text-[var(--foreground-muted)] font-medium mt-0.5 uppercase tracking-wider">{org.subdomain}.sigma-erp.com</p>
                   </div>
                 </div>
-                <div className="flex flex-col items-end">
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                    ${org.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' : 
-                      org.status === 'SUSPENDED' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' : 
-                      'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'}`}>
+                <div className="flex flex-col items-end gap-1.5">
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest border border-white/5
+                    ${org.status === 'ACTIVE' ? 'bg-[rgba(var(--success),0.1)] text-[rgb(var(--success))]' : 
+                      org.status === 'SUSPENDED' ? 'bg-[rgba(var(--warning),0.1)] text-[rgb(var(--warning))]' : 
+                      'bg-[rgba(var(--danger),0.1)] text-[rgb(var(--danger))]'}`}>
                     {org.status}
                   </span>
-                  <span className="text-xs text-zinc-500 mt-2">
+                  <span className="text-[9px] font-bold text-[var(--foreground-muted)] uppercase tracking-tight">
                     Joined {new Date(org.createdAt).toLocaleDateString()}
                   </span>
                 </div>

@@ -128,6 +128,9 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   activeModules: 'activeModules',
   maxBranches: 'maxBranches',
   status: 'status',
+  provisionStatus: 'provisionStatus',
+  provisionError: 'provisionError',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -170,10 +173,23 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
 exports.OrgStatus = exports.$Enums.OrgStatus = {
   ACTIVE: 'ACTIVE',
   SUSPENDED: 'SUSPENDED',
-  EXPIRED: 'EXPIRED'
+  EXPIRED: 'EXPIRED',
+  ARCHIVED: 'ARCHIVED'
+};
+
+exports.ProvisionStatus = exports.$Enums.ProvisionStatus = {
+  PENDING: 'PENDING',
+  PROVISIONING: 'PROVISIONING',
+  READY: 'READY',
+  FAILED: 'FAILED'
 };
 
 exports.SubStatus = exports.$Enums.SubStatus = {

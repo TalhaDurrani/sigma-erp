@@ -4,18 +4,18 @@ import { cn } from "@/lib/utils"
 const Button = React.forwardRef<HTMLButtonElement, React.ComponentProps<"button"> & { variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link", size?: "default" | "sm" | "lg" | "icon" }>(
   ({ className, variant = "default", size = "default", ...props }, ref) => {
     const variants = {
-      default: "bg-zinc-900 text-zinc-50 hover:bg-zinc-900/90 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-50/90",
-      destructive: "bg-red-500 text-zinc-50 hover:bg-red-500/90 dark:bg-red-900 dark:text-zinc-50 dark:hover:bg-red-900/90",
-      outline: "border border-zinc-200 bg-white hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-50",
-      secondary: "bg-zinc-100 text-zinc-900 hover:bg-zinc-100/80 dark:bg-zinc-800 dark:text-zinc-50 dark:hover:bg-zinc-800/80",
-      ghost: "hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-50",
-      link: "text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-50",
+      default: "glass-card border border-zinc-200/70 bg-white/90 text-zinc-950 hover:bg-white dark:border-zinc-700/60 dark:bg-zinc-950/88 dark:text-zinc-50 dark:hover:bg-zinc-950/95",
+      destructive: "glass-card border border-red-400/30 bg-red-500/95 text-white shadow-sm shadow-red-500/10 hover:bg-red-500 dark:bg-red-600 dark:hover:bg-red-500",
+      outline: "glass-card border border-zinc-200/70 bg-transparent text-zinc-950 hover:bg-white/80 dark:border-zinc-700/70 dark:text-zinc-50 dark:hover:bg-zinc-950/90",
+      secondary: "glass-card border border-zinc-200/60 bg-zinc-100/90 text-zinc-950 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-950/70 dark:text-zinc-50 dark:hover:bg-zinc-900/95",
+      ghost: "bg-transparent text-zinc-950 hover:bg-white/70 dark:text-zinc-50 dark:hover:bg-zinc-900/70",
+      link: "text-zinc-950 underline-offset-4 hover:underline dark:text-zinc-50",
     }
     const sizes = {
-      default: "h-9 px-4 py-2",
-      sm: "h-8 rounded-md px-3 text-xs",
-      lg: "h-10 rounded-md px-8",
-      icon: "h-9 w-9",
+      default: "h-11 px-5",
+      sm: "h-9 rounded-xl px-3 text-xs",
+      lg: "h-12 rounded-xl px-8",
+      icon: "h-11 w-11",
     }
     
     return (

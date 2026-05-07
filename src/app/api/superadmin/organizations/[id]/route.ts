@@ -1,4 +1,9 @@
 import { masterPrisma } from "@/lib/prisma/master";
+import { OrgStatus } from "../../../../../../prisma/generated/master";
+import { normalizeModules } from "@/lib/modules";
+import { normalizePositiveInteger } from "@/lib/validation";
+
+const ORG_STATUSES = new Set<string>(Object.values(OrgStatus));
 
 export async function GET(
   _req: Request,
@@ -21,15 +26,24 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
     const { name, dbUrl, maxBranches, activeModules, status, subscription } = body;
+    const nextStatus =
+      typeof status === "string" && ORG_STATUSES.has(status) ? (status as OrgStatus) : undefined;
 
     const org = await masterPrisma.organization.update({
       where: { id },
       data: {
-        ...(name ? { name } : {}),
+        ...(name ? { name: String(name).trim() } : {}),
         ...(dbUrl ? { dbUrl } : {}),
-        ...(maxBranches != null ? { maxBranches } : {}),
-        ...(activeModules ? { activeModules } : {}),
-        ...(status ? { status } : {}),
+        ...(maxBranches != null
+          ? { maxBranches: normalizePositiveInteger(maxBranches, 1) }
+          : {}),
+        ...(activeModules !== undefined ? { activeModules: normalizeModules(activeModules) } : {}),
+        ...(nextStatus
+          ? {
+              status: nextStatus,
+              archivedAt: nextStatus === "ARCHIVED" ? new Date() : null,
+            }
+          : {}),
         ...(subscription
           ? {
               subscription: {
@@ -67,7 +81,7 @@ export async function DELETE(
     // Soft-delete via status change (archive)
     const org = await masterPrisma.organization.update({
       where: { id },
-      data: { status: "SUSPENDED" },
+      data: { status: "ARCHIVED", archivedAt: new Date() },
     });
     return Response.json(org);
   } catch (err) {

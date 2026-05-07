@@ -36,10 +36,21 @@ export namespace $Enums {
   export const OrgStatus: {
   ACTIVE: 'ACTIVE',
   SUSPENDED: 'SUSPENDED',
-  EXPIRED: 'EXPIRED'
+  EXPIRED: 'EXPIRED',
+  ARCHIVED: 'ARCHIVED'
 };
 
 export type OrgStatus = (typeof OrgStatus)[keyof typeof OrgStatus]
+
+
+export const ProvisionStatus: {
+  PENDING: 'PENDING',
+  PROVISIONING: 'PROVISIONING',
+  READY: 'READY',
+  FAILED: 'FAILED'
+};
+
+export type ProvisionStatus = (typeof ProvisionStatus)[keyof typeof ProvisionStatus]
 
 
 export const SubStatus: {
@@ -55,6 +66,10 @@ export type SubStatus = (typeof SubStatus)[keyof typeof SubStatus]
 export type OrgStatus = $Enums.OrgStatus
 
 export const OrgStatus: typeof $Enums.OrgStatus
+
+export type ProvisionStatus = $Enums.ProvisionStatus
+
+export const ProvisionStatus: typeof $Enums.ProvisionStatus
 
 export type SubStatus = $Enums.SubStatus
 
@@ -1106,6 +1121,9 @@ export namespace Prisma {
     dbUrl: string | null
     maxBranches: number | null
     status: $Enums.OrgStatus | null
+    provisionStatus: $Enums.ProvisionStatus | null
+    provisionError: string | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1117,6 +1135,9 @@ export namespace Prisma {
     dbUrl: string | null
     maxBranches: number | null
     status: $Enums.OrgStatus | null
+    provisionStatus: $Enums.ProvisionStatus | null
+    provisionError: string | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1129,6 +1150,9 @@ export namespace Prisma {
     activeModules: number
     maxBranches: number
     status: number
+    provisionStatus: number
+    provisionError: number
+    archivedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -1150,6 +1174,9 @@ export namespace Prisma {
     dbUrl?: true
     maxBranches?: true
     status?: true
+    provisionStatus?: true
+    provisionError?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1161,6 +1188,9 @@ export namespace Prisma {
     dbUrl?: true
     maxBranches?: true
     status?: true
+    provisionStatus?: true
+    provisionError?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1173,6 +1203,9 @@ export namespace Prisma {
     activeModules?: true
     maxBranches?: true
     status?: true
+    provisionStatus?: true
+    provisionError?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1272,6 +1305,9 @@ export namespace Prisma {
     activeModules: JsonValue
     maxBranches: number
     status: $Enums.OrgStatus
+    provisionStatus: $Enums.ProvisionStatus
+    provisionError: string | null
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: OrganizationCountAggregateOutputType | null
@@ -1303,6 +1339,9 @@ export namespace Prisma {
     activeModules?: boolean
     maxBranches?: boolean
     status?: boolean
+    provisionStatus?: boolean
+    provisionError?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
@@ -1316,6 +1355,9 @@ export namespace Prisma {
     activeModules?: boolean
     maxBranches?: boolean
     status?: boolean
+    provisionStatus?: boolean
+    provisionError?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["organization"]>
@@ -1328,6 +1370,9 @@ export namespace Prisma {
     activeModules?: boolean
     maxBranches?: boolean
     status?: boolean
+    provisionStatus?: boolean
+    provisionError?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["organization"]>
@@ -1340,11 +1385,14 @@ export namespace Prisma {
     activeModules?: boolean
     maxBranches?: boolean
     status?: boolean
+    provisionStatus?: boolean
+    provisionError?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "subdomain" | "dbUrl" | "activeModules" | "maxBranches" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "subdomain" | "dbUrl" | "activeModules" | "maxBranches" | "status" | "provisionStatus" | "provisionError" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
   }
@@ -1364,6 +1412,9 @@ export namespace Prisma {
       activeModules: Prisma.JsonValue
       maxBranches: number
       status: $Enums.OrgStatus
+      provisionStatus: $Enums.ProvisionStatus
+      provisionError: string | null
+      archivedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["organization"]>
@@ -1797,6 +1848,9 @@ export namespace Prisma {
     readonly activeModules: FieldRef<"Organization", 'Json'>
     readonly maxBranches: FieldRef<"Organization", 'Int'>
     readonly status: FieldRef<"Organization", 'OrgStatus'>
+    readonly provisionStatus: FieldRef<"Organization", 'ProvisionStatus'>
+    readonly provisionError: FieldRef<"Organization", 'String'>
+    readonly archivedAt: FieldRef<"Organization", 'DateTime'>
     readonly createdAt: FieldRef<"Organization", 'DateTime'>
     readonly updatedAt: FieldRef<"Organization", 'DateTime'>
   }
@@ -4353,6 +4407,9 @@ export namespace Prisma {
     activeModules: 'activeModules',
     maxBranches: 'maxBranches',
     status: 'status',
+    provisionStatus: 'provisionStatus',
+    provisionError: 'provisionError',
+    archivedAt: 'archivedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -4417,6 +4474,14 @@ export namespace Prisma {
   export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
+  export const NullsOrder: {
+    first: 'first',
+    last: 'last'
+  };
+
+  export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
   /**
    * Field references
    */
@@ -4479,6 +4544,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'ProvisionStatus'
+   */
+  export type EnumProvisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProvisionStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'ProvisionStatus[]'
+   */
+  export type ListEnumProvisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProvisionStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -4534,6 +4613,9 @@ export namespace Prisma {
     activeModules?: JsonFilter<"Organization">
     maxBranches?: IntFilter<"Organization"> | number
     status?: EnumOrgStatusFilter<"Organization"> | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFilter<"Organization"> | $Enums.ProvisionStatus
+    provisionError?: StringNullableFilter<"Organization"> | string | null
+    archivedAt?: DateTimeNullableFilter<"Organization"> | Date | string | null
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
@@ -4547,6 +4629,9 @@ export namespace Prisma {
     activeModules?: SortOrder
     maxBranches?: SortOrder
     status?: SortOrder
+    provisionStatus?: SortOrder
+    provisionError?: SortOrderInput | SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     subscription?: SubscriptionOrderByWithRelationInput
@@ -4563,6 +4648,9 @@ export namespace Prisma {
     activeModules?: JsonFilter<"Organization">
     maxBranches?: IntFilter<"Organization"> | number
     status?: EnumOrgStatusFilter<"Organization"> | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFilter<"Organization"> | $Enums.ProvisionStatus
+    provisionError?: StringNullableFilter<"Organization"> | string | null
+    archivedAt?: DateTimeNullableFilter<"Organization"> | Date | string | null
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     subscription?: XOR<SubscriptionNullableScalarRelationFilter, SubscriptionWhereInput> | null
@@ -4576,6 +4664,9 @@ export namespace Prisma {
     activeModules?: SortOrder
     maxBranches?: SortOrder
     status?: SortOrder
+    provisionStatus?: SortOrder
+    provisionError?: SortOrderInput | SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: OrganizationCountOrderByAggregateInput
@@ -4596,6 +4687,9 @@ export namespace Prisma {
     activeModules?: JsonWithAggregatesFilter<"Organization">
     maxBranches?: IntWithAggregatesFilter<"Organization"> | number
     status?: EnumOrgStatusWithAggregatesFilter<"Organization"> | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusWithAggregatesFilter<"Organization"> | $Enums.ProvisionStatus
+    provisionError?: StringNullableWithAggregatesFilter<"Organization"> | string | null
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Organization"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Organization"> | Date | string
   }
@@ -4730,6 +4824,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: number
     status?: $Enums.OrgStatus
+    provisionStatus?: $Enums.ProvisionStatus
+    provisionError?: string | null
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     subscription?: SubscriptionCreateNestedOneWithoutOrganizationInput
@@ -4743,6 +4840,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: number
     status?: $Enums.OrgStatus
+    provisionStatus?: $Enums.ProvisionStatus
+    provisionError?: string | null
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     subscription?: SubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4756,6 +4856,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     subscription?: SubscriptionUpdateOneWithoutOrganizationNestedInput
@@ -4769,6 +4872,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     subscription?: SubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4782,6 +4888,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: number
     status?: $Enums.OrgStatus
+    provisionStatus?: $Enums.ProvisionStatus
+    provisionError?: string | null
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -4794,6 +4903,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -4806,6 +4918,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -4998,6 +5113,39 @@ export namespace Prisma {
     not?: NestedEnumOrgStatusFilter<$PrismaModel> | $Enums.OrgStatus
   }
 
+  export type EnumProvisionStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProvisionStatus | EnumProvisionStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProvisionStatusFilter<$PrismaModel> | $Enums.ProvisionStatus
+  }
+
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -5014,6 +5162,11 @@ export namespace Prisma {
     isNot?: SubscriptionWhereInput | null
   }
 
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
   export type OrganizationCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -5022,6 +5175,9 @@ export namespace Prisma {
     activeModules?: SortOrder
     maxBranches?: SortOrder
     status?: SortOrder
+    provisionStatus?: SortOrder
+    provisionError?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -5037,6 +5193,9 @@ export namespace Prisma {
     dbUrl?: SortOrder
     maxBranches?: SortOrder
     status?: SortOrder
+    provisionStatus?: SortOrder
+    provisionError?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -5048,6 +5207,9 @@ export namespace Prisma {
     dbUrl?: SortOrder
     maxBranches?: SortOrder
     status?: SortOrder
+    provisionStatus?: SortOrder
+    provisionError?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -5124,6 +5286,48 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOrgStatusFilter<$PrismaModel>
     _max?: NestedEnumOrgStatusFilter<$PrismaModel>
+  }
+
+  export type EnumProvisionStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProvisionStatus | EnumProvisionStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProvisionStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProvisionStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProvisionStatusFilter<$PrismaModel>
+    _max?: NestedEnumProvisionStatusFilter<$PrismaModel>
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -5247,6 +5451,18 @@ export namespace Prisma {
     set?: $Enums.OrgStatus
   }
 
+  export type EnumProvisionStatusFieldUpdateOperationsInput = {
+    set?: $Enums.ProvisionStatus
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
@@ -5319,6 +5535,38 @@ export namespace Prisma {
     in?: $Enums.OrgStatus[] | ListEnumOrgStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.OrgStatus[] | ListEnumOrgStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumOrgStatusFilter<$PrismaModel> | $Enums.OrgStatus
+  }
+
+  export type NestedEnumProvisionStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProvisionStatus | EnumProvisionStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProvisionStatusFilter<$PrismaModel> | $Enums.ProvisionStatus
+  }
+
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -5407,6 +5655,58 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOrgStatusFilter<$PrismaModel>
     _max?: NestedEnumOrgStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumProvisionStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProvisionStatus | EnumProvisionStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProvisionStatus[] | ListEnumProvisionStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumProvisionStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProvisionStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProvisionStatusFilter<$PrismaModel>
+    _max?: NestedEnumProvisionStatusFilter<$PrismaModel>
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -5500,6 +5800,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: number
     status?: $Enums.OrgStatus
+    provisionStatus?: $Enums.ProvisionStatus
+    provisionError?: string | null
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -5512,6 +5815,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: number
     status?: $Enums.OrgStatus
+    provisionStatus?: $Enums.ProvisionStatus
+    provisionError?: string | null
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -5540,6 +5846,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -5552,6 +5861,9 @@ export namespace Prisma {
     activeModules?: JsonNullValueInput | InputJsonValue
     maxBranches?: IntFieldUpdateOperationsInput | number
     status?: EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
+    provisionStatus?: EnumProvisionStatusFieldUpdateOperationsInput | $Enums.ProvisionStatus
+    provisionError?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
