@@ -240,56 +240,62 @@ model Organization {
   customFieldValues      CustomFieldValue[]
 }
 
+
 // ─── USER ────────────────────────────────────────────────
 
 model User {
-  id             String   @id @default(uuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branchId       String?
-  branch         Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  name           String
-  email          String
-  passwordHash   String
-  status         UserStatus @default(ACTIVE)
-  lastLoginAt    DateTime?
-  roleId         String
-  role           Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  profile        EmployeeProfile?
-  managedEmployees EmployeeProfile[] @relation("EmployeeManager")
-  headedDepartments Department[] @relation("DepartmentHead")
-  auditLogs      AuditLog[] @relation("AuditActor")
-  expensesCreated Expense[] @relation("ExpenseCreatedBy")
-  expensesResponsible Expense[] @relation("ExpenseResponsible")
-  expensesSpent  Expense[] @relation("ExpenseSpentBy")
-  expensesApproved Expense[] @relation("ExpenseApprovedBy")
-  expensesRejected Expense[] @relation("ExpenseRejectedBy")
-  expensesPaid   Expense[] @relation("ExpensePaidBy")
-  expenseComments ExpenseComment[]
+  id                    String            @id @default(uuid())
+  organizationId        String
+  organization          Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchId              String?
+  branch                Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name                  String
+  email                 String
+  passwordHash          String
+  status                UserStatus        @default(ACTIVE)
+  lastLoginAt           DateTime?
+  roleId                String
+  role                  Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  
+  // NEW: Custom permissions for specific user overrides
+  customPermissions     Json              @default("{}")
+
+  profile               EmployeeProfile?
+  managedEmployees      EmployeeProfile[] @relation("EmployeeManager")
+  headedDepartments     Department[]      @relation("DepartmentHead")
+  auditLogs             AuditLog[]        @relation("AuditActor")
+  expensesCreated       Expense[]         @relation("ExpenseCreatedBy")
+  expensesResponsible   Expense[]         @relation("ExpenseResponsible")
+  expensesSpent         Expense[]         @relation("ExpenseSpentBy")
+  expensesApproved      Expense[]         @relation("ExpenseApprovedBy")
+  expensesRejected      Expense[]         @relation("ExpenseRejectedBy")
+  expensesPaid          Expense[]         @relation("ExpensePaidBy")
+  expenseComments       ExpenseComment[]
   responsibilityChangesMade ExpenseResponsibilityHistory[] @relation("ExpenseResponsibilityChangedBy")
-  leaveRequestsApproved LeaveRequest[] @relation("LeaveApprovedBy")
-  journalEntriesCreated JournalEntry[] @relation("JournalEntryCreatedBy")
-  journalEntriesUpdated JournalEntry[] @relation("JournalEntryUpdatedBy")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  deletedAt      DateTime?
+  leaveRequestsApproved LeaveRequest[]    @relation("LeaveApprovedBy")
+  journalEntriesCreated JournalEntry[]    @relation("JournalEntryCreatedBy")
+  journalEntriesUpdated JournalEntry[]    @relation("JournalEntryUpdatedBy")
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  deletedAt             DateTime?
+
   // New relations
-  employeeNotes          EmployeeNote[]
+  employeeNotes           EmployeeNote[]
   performanceReviewsGiven PerformanceReview[] @relation("ReviewedBy")
   overtimeRequestsApproved OvertimeRequest[] @relation("OvertimeApprovedBy")
-  payrollRunsCreated     PayrollRun[] @relation("PayrollCreatedBy")
+  payrollRunsCreated      PayrollRun[] @relation("PayrollCreatedBy")
   recruitmentInterviewers RecruitmentInterview[] @relation("Interviewer")
-  projectTasksAssigned   ProjectTask[] @relation("TaskAssignee")
-  projectTimesheets      ProjectTimesheet[]
-  crmActivitiesAssigned  CrmActivity[] @relation("ActivityAssignee")
-  projectsManaged        Project[] @relation("ProjectManager")
-  crmLeadsAssigned       CrmLead[] @relation("LeadAssignee")
-  salesOrdersCreated     SalesOrder[] @relation("SalesCreatedBy")
-  purchaseOrdersCreated  PurchaseOrder[] @relation("PurchaseCreatedBy")
-  invoicesCreated        Invoice[] @relation("InvoiceCreatedBy")
-  notifications          Notification[]
-  notificationSettings   NotificationSetting[]
-  invitationsSent        Invitation[] @relation("InvitedBy")
+  projectTasksAssigned    ProjectTask[] @relation("TaskAssignee")
+  projectTimesheets       ProjectTimesheet[]
+  crmActivitiesAssigned   CrmActivity[] @relation("ActivityAssignee")
+  projectsManaged         Project[] @relation("ProjectManager")
+  crmLeadsAssigned        CrmLead[] @relation("LeadAssignee")
+  salesOrdersCreated      SalesOrder[] @relation("SalesCreatedBy")
+  purchaseOrdersCreated   PurchaseOrder[] @relation("PurchaseCreatedBy")
+  invoicesCreated         Invoice[] @relation("InvoiceCreatedBy")
+  notifications           Notification[]
+  notificationSettings    NotificationSetting[]
+  invitationsSent         Invitation[] @relation("InvitedBy")
 
   @@unique([organizationId, email])
 }
