@@ -18,7 +18,8 @@ export async function GET() {
           select: { users: true }, // Helpful for the UI to see how many users have this role
         },
       },
-      orderBy: { createdAt: "asc" },
+      // CHANGED THIS LINE: Sort alphabetically by name since createdAt doesn't exist on this model
+      orderBy: { name: "asc" }, 
     });
 
     await tenantPrisma.$disconnect();

@@ -2,6 +2,7 @@ import { getOrgContext } from "@/lib/api-utils";
 import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
 
+// --- GET: Fetches all users for the organization ---
 export async function GET() {
   try {
     const context = await getOrgContext();
@@ -23,21 +24,24 @@ export async function GET() {
 
     await tenantPrisma.$disconnect();
 
-    return Response.json({ users: users.map((user) => ({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      status: user.status,
-      branchId: user.branchId,
-      branchName: user.branch?.name ?? null,
-      role: user.role?.name ?? "Unknown",
-    })) });
+    return Response.json({ 
+      users: users.map((user) => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: user.status,
+        branchId: user.branchId,
+        branchName: user.branch?.name ?? null,
+        role: user.role?.name ?? "Unknown",
+      })) 
+    });
   } catch (err) {
     console.error("Error fetching users:", err);
     return Response.json({ error: "Server error" }, { status: 500 });
   }
 }
 
+// --- POST: Creates a new user ---
 export async function POST(request: Request) {
   try {
     const context = await getOrgContext();
@@ -46,13 +50,17 @@ export async function POST(request: Request) {
     }
 
     const { orgId, org, roleName } = context;
+    
+    // Only an Admin can create new users
     if (roleName !== "Admin") {
-      return Response.json({ error: "Admin role required" }, { status: 403 });
+      return Response.json({ error: "Admin role required to create users" }, { status: 403 });
     }
 
-    const { name, email, password, branchId } = await request.json();
-    if (!name || !email || !password || !branchId) {
-      return Response.json({ error: "name, email, password, and branchId are required" }, { status: 400 });
+    // Now we extract roleId directly from the request body
+    const { name, email, password, branchId, roleId } = await request.json();
+    
+    if (!name || !email || !password || !branchId || !roleId) {
+      return Response.json({ error: "name, email, password, branchId, and roleId are required" }, { status: 400 });
     }
 
     if (typeof password !== "string" || password.length < 8) {
@@ -61,6 +69,7 @@ export async function POST(request: Request) {
 
     const tenantPrisma = createTenantClient(org.dbUrl);
 
+    // 1. Verify the branch exists
     const branch = await tenantPrisma.branch.findFirst({
       where: { id: branchId, organizationId: orgId, status: "ACTIVE" },
     });
@@ -70,6 +79,17 @@ export async function POST(request: Request) {
       return Response.json({ error: "Branch not found" }, { status: 404 });
     }
 
+    // 2. Verify the role actually exists in this organization
+    const roleToAssign = await tenantPrisma.role.findFirst({
+      where: { id: roleId, organizationId: orgId }
+    });
+
+    if (!roleToAssign) {
+      await tenantPrisma.$disconnect();
+      return Response.json({ error: "Selected role does not exist" }, { status: 404 });
+    }
+
+    // 3. Ensure email is unique
     const existingEmail = await tenantPrisma.user.findFirst({
       where: { organizationId: orgId, email, deletedAt: null },
     });
@@ -79,15 +99,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Email already in use" }, { status: 409 });
     }
 
-    const adminRole = await tenantPrisma.role.findFirst({
-      where: { organizationId: orgId, name: "Admin", branchId: null },
-    });
-
-    if (!adminRole) {
-      await tenantPrisma.$disconnect();
-      return Response.json({ error: "Admin role not found" }, { status: 500 });
-    }
-
+    // 4. Hash password and create the user
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await tenantPrisma.user.create({
@@ -97,7 +109,7 @@ export async function POST(request: Request) {
         name: String(name).trim(),
         email: String(email).trim().toLowerCase(),
         passwordHash,
-        roleId: adminRole.id,
+        roleId: roleToAssign.id, // Assigning the dynamic role!
         status: "ACTIVE",
       },
     });
@@ -111,7 +123,7 @@ export async function POST(request: Request) {
         email: user.email,
         status: user.status,
         branchId: user.branchId,
-        role: adminRole.name,
+        role: roleToAssign.name,
       },
     }, { status: 201 });
   } catch (err) {
