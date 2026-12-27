@@ -39,9 +39,11 @@ const MODULE_SET = new Set<string>(MODULES);
 export function normalizeModules(value: unknown): ModuleId[] {
   if (!Array.isArray(value)) return [];
 
-  return [...new Set(value)].filter((module): module is ModuleId => {
+  const modules = [...new Set(value)].filter((module): module is ModuleId => {
     return typeof module === "string" && MODULE_SET.has(module);
   });
+  if (modules.includes("expenses") && !modules.includes("accounting")) modules.push("accounting");
+  return modules;
 }
 
 export function hasModule(value: unknown, module: ModuleId): boolean {

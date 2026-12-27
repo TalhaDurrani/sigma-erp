@@ -1,5 +1,5 @@
-import { masterPrisma } from "@/lib/prisma/master";
 import { headers } from "next/headers";
+import { getCachedOrganizationById } from "@/lib/master-data";
 
 export async function GET() {
   try {
@@ -10,10 +10,7 @@ export async function GET() {
       return Response.json({ error: "No organization context" }, { status: 400 });
     }
 
-    const org = await masterPrisma.organization.findUnique({
-      where: { id: orgId },
-      include: { subscription: true },
-    });
+    const org = await getCachedOrganizationById(orgId);
 
     if (!org) {
       return Response.json({ error: "Organization not found" }, { status: 404 });

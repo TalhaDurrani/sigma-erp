@@ -1,218 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Plus, Calendar, X } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Select } from "@/components/ui/select";
+
+type Employee = { id: string; user: { name: string }; departmentLookup: { name: string } | null };
+type Attendance = {
+  id: string; employeeId: string; employee: Employee; date: string; checkIn: string | null;
+  checkOut: string | null; hoursWorked: number | null; notes: string | null; updatedAt: string;
+};
+type AttendanceData = { attendances: Attendance[]; employees: Employee[]; canManage: boolean; timezone: string; date: string; day: { working: boolean; holidays: string[] } };
+const endpoint = "/api/tenant/hr/attendance";
+const emptyForm = { employeeId: "", date: "", checkIn: "", checkOut: "", overnight: false, notes: "", expectedUpdatedAt: null as string | null };
 
 export default function AttendancePage() {
-  const router = useRouter();
-  const [attendances, setAttendances] = useState<any[]>([]);
-  const [employees, setEmployees] = useState<any[]>([]);
+  const [data, setData] = useState<AttendanceData | null>(null);
+  const [date, setDate] = useState("");
+  const [form, setForm] = useState<typeof emptyForm | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  
-  // Default filter to today's date
-  const [filterDate, setFilterDate] = useState(new Date().toISOString().split('T')[0]);
 
-  const [form, setForm] = useState({
-    employeeId: "",
-    date: new Date().toISOString().split('T')[0],
-    checkIn: "",
-    checkOut: "",
-    notes: "",
-  });
+  const load = useCallback(async (day: string, signal?: AbortSignal) => {
+    const response = await fetch(day ? endpoint + "?date=" + encodeURIComponent(day) : endpoint, { signal });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Unable to load attendance");
+    setData(result);
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [filterDate]); // Auto-refetch when the date picker changes
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError("");
+      void load(date, controller.signal).catch(e => { if (!controller.signal.aborted) { setData(null); setError(e.message); } })
+        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [date, load]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [attRes, empRes] = await Promise.all([
-        fetch(`/api/tenant/hr/attendance?date=${filterDate}`),
-        fetch("/api/tenant/hr/employees")
-      ]);
-      const attData = await attRes.json();
-      const empData = await empRes.json();
-      
-      setAttendances(attData.attendances || []);
-      setEmployees(empData.employees || []);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const formatter = data ? new Intl.DateTimeFormat("en-GB", { timeZone: data.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : null;
+  function edit(record: Attendance) {
+    const checkoutDay = record.checkOut && data ? new Intl.DateTimeFormat("en-CA", { timeZone: data.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(record.checkOut)) : "";
+    setError("");
+    setNotice("");
+    setForm({
+      employeeId: record.employeeId, date: record.date.slice(0, 10),
+      checkIn: record.checkIn && formatter ? formatter.format(new Date(record.checkIn)) : "",
+      checkOut: record.checkOut && formatter ? formatter.format(new Date(record.checkOut)) : "",
+      overnight: Boolean(checkoutDay && checkoutDay !== record.date.slice(0, 10)),
+      notes: record.notes ?? "", expectedUpdatedAt: record.updatedAt,
+    });
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!form || saving) return;
     setSaving(true);
-    
+    setError("");
+    setNotice("");
     try {
-      // Build proper ISO datetime strings for Prisma from the HTML time inputs
-      const checkInISO = form.checkIn ? new Date(`${form.date}T${form.checkIn}`).toISOString() : null;
-      const checkOutISO = form.checkOut ? new Date(`${form.date}T${form.checkOut}`).toISOString() : null;
+      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Unable to save attendance");
+      setForm(null);
+      setNotice("Attendance saved.");
+      if (form.date !== (date || data?.date)) setDate(form.date);
+      else await load(form.date);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to save attendance");
+    } finally { setSaving(false); }
+  }
 
-      const res = await fetch("/api/tenant/hr/attendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          employeeId: form.employeeId,
-          date: form.date,
-          checkIn: checkInISO,
-          checkOut: checkOutISO,
-          notes: form.notes
-        }),
-      });
-
-      if (res.ok) {
-        setIsModalOpen(false);
-        fetchData();
-        setForm({ ...form, checkIn: "", checkOut: "", notes: "", employeeId: "" });
-      } else {
-        const errorData = await res.json();
-        alert(`Error: ${errorData.error}`);
-      }
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Helper to cleanly display time strings
-  const formatTime = (isoString: string) => {
-    if (!isoString) return "--:--";
-    return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(var(--accent),0.05),_transparent_25%),linear-gradient(180deg,_var(--background)_0%,_var(--gradient-mid)_40%,_var(--background)_100%)]">
-      <header className="glass-card border-b sticky top-0 z-10 backdrop-blur-xl">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-6">
-              <Button variant="ghost" size="icon" onClick={() => router.push("/hr")} className="rounded-xl hover:bg-[var(--surface-muted)]">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-[var(--foreground)]">Attendance Log</h1>
-                <p className="text-xs text-[var(--foreground-muted)] font-medium uppercase tracking-wider">Daily Tracking</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)]" />
-                <Input
-                  type="date"
-                  className="pl-10 h-11 rounded-2xl bg-[var(--surface-muted)] border-[var(--border)] focus:bg-[var(--surface-strong)] transition-all"
-                  value={filterDate}
-                  onChange={(e) => setFilterDate(e.target.value)}
-                />
-              </div>
-              <Button className="h-11 px-6 rounded-2xl shadow-lg" onClick={() => setIsModalOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" /> Log Entry
-              </Button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-10">
-        <div className="glass-card border rounded-2xl overflow-hidden shadow-sm bg-white dark:bg-zinc-900">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b bg-[var(--surface-muted)] text-sm text-[var(--foreground-muted)]">
-                <th className="p-4 font-semibold">Employee</th>
-                <th className="p-4 font-semibold">Date</th>
-                <th className="p-4 font-semibold">Check In</th>
-                <th className="p-4 font-semibold">Check Out</th>
-                <th className="p-4 font-semibold">Hours</th>
-                <th className="p-4 font-semibold">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={6} className="p-8 text-center text-sm font-medium animate-pulse">Loading logs...</td></tr>
-              ) : attendances.length === 0 ? (
-                <tr><td colSpan={6} className="p-8 text-center text-sm text-[var(--foreground-muted)]">No logs found for this date.</td></tr>
-              ) : attendances.map((record) => (
-                <tr key={record.id} className="border-b last:border-0 hover:bg-[var(--surface-muted)] transition-colors">
-                  <td className="p-4">
-                    <div className="font-bold text-[var(--foreground)]">{record.employee?.user?.name}</div>
-                    <div className="text-xs text-[var(--foreground-muted)]">{record.employee?.departmentLookup?.name || "No Dept"}</div>
-                  </td>
-                  <td className="p-4 font-medium text-sm">{new Date(record.date).toLocaleDateString()}</td>
-                  <td className="p-4 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                    {formatTime(record.checkIn)}
-                  </td>
-                  <td className="p-4 text-sm font-bold text-amber-600 dark:text-amber-400">
-                    {formatTime(record.checkOut)}
-                  </td>
-                  <td className="p-4 font-bold">
-                    {record.hoursWorked ? `${record.hoursWorked}h` : "--"}
-                  </td>
-                  <td className="p-4 text-sm text-[var(--foreground-muted)]">
-                    {record.notes || "--"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      {/* Manual Entry Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg glass-card rounded-2xl shadow-xl overflow-hidden bg-white dark:bg-zinc-900">
-            <div className="flex justify-between items-center px-8 py-6 bg-[var(--surface-muted)] border-b">
-              <h2 className="text-xl font-bold">Manual Log Entry</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-zinc-500 hover:text-zinc-800"><X className="w-5 h-5"/></button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Employee</label>
-                <select required className="h-12 w-full rounded-2xl border px-4 outline-none dark:bg-zinc-900"
-                  value={form.employeeId} onChange={e => setForm({...form, employeeId: e.target.value})}>
-                  <option value="">Select Employee...</option>
-                  {employees.map(emp => <option key={emp.id} value={emp.id}>{emp.user.name}</option>)}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Date</label>
-                <Input required type="date" className="h-12 rounded-2xl" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold ml-1">Check In Time</label>
-                  <Input type="time" className="h-12 rounded-2xl" value={form.checkIn} onChange={e => setForm({...form, checkIn: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold ml-1">Check Out Time</label>
-                  <Input type="time" className="h-12 rounded-2xl" value={form.checkOut} onChange={e => setForm({...form, checkOut: e.target.value})} />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Notes</label>
-                <Input placeholder="E.g., Forgot to punch in" className="h-12 rounded-2xl" value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} />
-              </div>
-
-              <div className="pt-4 flex justify-end gap-3 border-t">
-                <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                <Button disabled={saving}>{saving ? "Saving..." : "Save Entry"}</Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+  return <section className="space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <label className="grid gap-1 text-sm font-medium">Attendance date
+        <Input type="date" value={date || data?.date || ""} onChange={e => { setForm(null); setNotice(""); setDate(e.target.value); }} disabled={saving} />
+      </label>
+      {data?.canManage && <Button disabled={loading || saving} onClick={() => { setError(""); setNotice(""); setForm({ ...emptyForm, date: data.date }); }}>Log attendance</Button>}
     </div>
-  );
+    {data && <p className="text-sm text-[var(--foreground-muted)]">Times shown in {data.timezone}. {data.canManage ? "Selected branch attendance." : "Your attendance records."}</p>}
+    {data && !data.day.working && <p role="status" className="rounded-lg border p-3 text-sm">Non-working day{data.day.holidays.length > 0 && " · " + data.day.holidays.join(", ")}. Actual attendance can still be recorded.</p>}
+    {error && <p className="erp-error" role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {form && <form onSubmit={save} className="glass-card grid gap-4 rounded-2xl border p-5 sm:grid-cols-2">
+      <h2 className="text-lg font-semibold sm:col-span-2">{form.expectedUpdatedAt ? "Correct attendance" : "Log attendance"}</h2>
+      <label className="grid gap-1 text-sm">Employee
+        <Select required value={form.employeeId} disabled={!!form.expectedUpdatedAt || saving} onChange={e => setForm({ ...form, employeeId: e.target.value })}>
+          <option value="">Choose an employee</option>
+          {data?.employees.map(employee => <option key={employee.id} value={employee.id}>{employee.user.name}</option>)}
+        </Select>
+      </label>
+      <label className="grid gap-1 text-sm">Work date<Input type="date" required value={form.date} disabled={!!form.expectedUpdatedAt || saving} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Check-in time<Input type="time" value={form.checkIn} onChange={e => setForm({ ...form, checkIn: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Check-out time<Input type="time" value={form.checkOut} onChange={e => setForm({ ...form, checkOut: e.target.value })} /></label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.overnight} onChange={e => setForm({ ...form, overnight: e.target.checked })} />Check-out is the following day</label>
+      <label className="grid gap-1 text-sm sm:col-span-2">Notes<Input maxLength={500} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></label>
+      <div className="flex justify-end gap-2 sm:col-span-2"><Button type="button" variant="ghost" disabled={saving} onClick={() => setForm(null)}>Cancel</Button><Button disabled={saving}>{saving ? "Saving…" : "Save attendance"}</Button></div>
+    </form>}
+    <div className="glass-card overflow-x-auto rounded-2xl border">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b bg-[var(--surface-muted)]"><tr>{["Employee", "Check-in", "Check-out", "Hours", "Notes", ...(data?.canManage ? ["Actions"] : [])].map(label => <th key={label} scope="col" className="p-4">{label}</th>)}</tr></thead>
+        <tbody>{loading || !data?.attendances.length ? <tr><td className="p-6 text-center" colSpan={data?.canManage ? 6 : 5}>{loading ? "Loading attendance…" : error ? "Attendance is unavailable." : "No attendance records for this date."}</td></tr>
+          : data.attendances.map(record => <tr key={record.id} className="border-b last:border-0">
+            <td className="p-4 font-medium">{record.employee.user.name}<div className="text-xs text-[var(--foreground-muted)]">{record.employee.departmentLookup?.name}</div></td>
+            <td className="p-4">{record.checkIn ? formatter?.format(new Date(record.checkIn)) : "—"}</td>
+            <td className="p-4">{record.checkOut ? formatter?.format(new Date(record.checkOut)) : "—"}</td>
+            <td className="p-4">{record.hoursWorked ?? "—"}</td>
+            <td className="p-4">{record.notes || "—"}</td>
+            {data.canManage && <td className="p-4"><Button variant="outline" size="sm" disabled={saving || !data.employees.some(employee => employee.id === record.employeeId)} onClick={() => edit(record)}>Correct</Button></td>}
+          </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }

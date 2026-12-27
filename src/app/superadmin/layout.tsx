@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { verifySessionToken, COOKIE_NAME } from "@/lib/auth/session";
-import SuperAdminSidebar from "./SuperAdminSidebar.client";
+import { SuperAdminShell } from "@/components/erp/superadmin-shell";
 import { redirect } from "next/navigation";
 
 export default async function SuperAdminLayout({
@@ -20,13 +20,6 @@ export default async function SuperAdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
-      {session && <SuperAdminSidebar signOutAction={signOutAction} />}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-8">
-          <div className="w-full">{children}</div>
-        </div>
-      </main>
-    </div>
+    session ? <SuperAdminShell signOutAction={signOutAction} adminId={session.adminId} name={session.name}>{children}</SuperAdminShell> : children
   );
 }

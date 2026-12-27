@@ -1,113 +1,165 @@
-import { getOrgContext } from "@/lib/api-utils";
-import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
+import { Prisma } from "../../../../../../prisma/generated/tenant";
+import { moneySchema } from "@/modules/accounting/schemas";
+import { tenantHasPermission } from "@/lib/api-utils";
+import { PERMISSIONS } from "@/lib/permissions";
+import { createTenantClient } from "@/lib/prisma/tenant";
+import { isStrongEnoughPassword, normalizeEmail } from "@/lib/validation";
+import {
+  getCachedEmployees,
+  invalidateTenantHrReferenceCache,
+} from "@/lib/tenant-data";
 
 export async function GET() {
+  const context = await tenantHasPermission(PERMISSIONS.HR_EMPLOYEES_VIEW);
+  if (!context) return Response.json({ error: "Forbidden" }, { status: 403 });
+
+  if (context.roleName !== "Admin" && !context.branchId) {
+    return Response.json({ error: "No branch assigned" }, { status: 403 });
+  }
+
   try {
-    const context = await getOrgContext();
-    if (!context) return Response.json({ error: "No context" }, { status: 400 });
+    const employees = await getCachedEmployees(
+      context.org.dbUrl,
+      context.orgId,
+      context.roleName === "Admin" ? null : context.branchId
+    );
 
-    const { orgId, org } = context;
-    const tenantPrisma = createTenantClient(org.dbUrl);
-
-    const employees = await tenantPrisma.employeeProfile.findMany({
-      where: { organizationId: orgId },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            status: true,
-          },
-        },
-        departmentLookup: true,
-        designationLookup: true,
-        branch: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    await tenantPrisma.$disconnect();
     return Response.json({ employees });
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.error("Error fetching employees:", error);
     return Response.json({ error: "Server error" }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
+  const context = await tenantHasPermission(PERMISSIONS.HR_EMPLOYEES_MANAGE);
+  if (!context) return Response.json({ error: "Forbidden" }, { status: 403 });
+
+  const body = await request.json();
+  const {
+    name,
+    email,
+    password,
+    branchId,
+    departmentId,
+    designationId,
+    salary,
+    joiningDate,
+    employeeType,
+  } = body;
+
+  const normalizedEmail = normalizeEmail(email);
+  const salaryInput = moneySchema.safeParse(salary);
+  const parsedSalary = salaryInput.success ? new Prisma.Decimal(salaryInput.data) : null;
+  const parsedJoiningDate = new Date(joiningDate);
+
+  if (
+    typeof name !== "string" ||
+    name.trim().length < 2 ||
+    !normalizedEmail ||
+    !isStrongEnoughPassword(password) ||
+    typeof branchId !== "string" ||
+    !branchId ||
+    !parsedSalary ||
+    Number.isNaN(parsedJoiningDate.getTime())
+  ) {
+    return Response.json({ error: "Invalid or missing employee fields" }, { status: 400 });
+  }
+
+  if (context.roleName !== "Admin" && context.branchId !== branchId) {
+    return Response.json({ error: "You can only manage your assigned branch" }, { status: 403 });
+  }
+
+  const tenantPrisma = createTenantClient(context.org.dbUrl);
   try {
-    const context = await getOrgContext();
-    if (!context) return Response.json({ error: "No context" }, { status: 400 });
+    const [branch, department, designation, existingUser] = await Promise.all([
+      tenantPrisma.branch.findFirst({
+        where: { id: branchId, organizationId: context.orgId, status: "ACTIVE" },
+      }),
+      departmentId
+        ? tenantPrisma.department.findFirst({
+            where: { id: departmentId, organizationId: context.orgId },
+          })
+        : null,
+      designationId
+        ? tenantPrisma.designation.findFirst({
+            where: { id: designationId, organizationId: context.orgId },
+          })
+        : null,
+      tenantPrisma.user.findFirst({
+        where: { organizationId: context.orgId, email: normalizedEmail, deletedAt: null },
+      }),
+    ]);
 
-    const { orgId, org } = context;
-    const body = await request.json();
-    const { 
-      name, email, password, branchId, departmentId, designationId, 
-      salary, joiningDate, employeeType 
-    } = body;
-
-    if (!name || !email || !password || !branchId || !salary || !joiningDate) {
-      return Response.json({ error: "Missing required fields" }, { status: 400 });
+    if (!branch) return Response.json({ error: "Branch not found" }, { status: 404 });
+    if (departmentId && (!department || (department.branchId && department.branchId !== branchId))) {
+      return Response.json({ error: "Department is not available for this branch" }, { status: 400 });
     }
+    if (designationId && (!designation || (designation.branchId && designation.branchId !== branchId))) {
+      return Response.json({ error: "Designation is not available for this branch" }, { status: 400 });
+    }
+    if (existingUser) return Response.json({ error: "Email already in use" }, { status: 409 });
 
-    const tenantPrisma = createTenantClient(org.dbUrl);
-
-    // Get default employee role
-    let role = await tenantPrisma.role.findFirst({
-      where: { organizationId: orgId, name: "Employee" }
+    let employeeRole = await tenantPrisma.role.findFirst({
+      where: { organizationId: context.orgId, branchId: null, name: "Employee" },
     });
 
-    if (!role) {
-      // Create it if it doesn't exist
-      role = await tenantPrisma.role.create({
+    if (!employeeRole) {
+      employeeRole = await tenantPrisma.role.create({
         data: {
-          organizationId: orgId,
+          organizationId: context.orgId,
           name: "Employee",
-          permissions: {},
-          isSystem: true
-        }
+          permissions: {
+            [PERMISSIONS.HR_LEAVE_VIEW]: true,
+          },
+          isSystem: true,
+        },
       });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-
     const employee = await tenantPrisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
-          organizationId: orgId,
+          organizationId: context.orgId,
           branchId,
-          name,
-          email: email.toLowerCase(),
+          name: name.trim(),
+          email: normalizedEmail,
           passwordHash,
-          roleId: role.id,
+          roleId: employeeRole.id,
           status: "ACTIVE",
-        }
+          companyMemberships: { create: { organizationId: context.orgId, companyId: branch.companyId } },
+        },
       });
 
       return await tx.employeeProfile.create({
         data: {
-          organizationId: orgId,
+          organizationId: context.orgId,
           branchId,
           userId: user.id,
           departmentId: departmentId || null,
           designationId: designationId || null,
-          salary: parseFloat(salary),
-          joiningDate: new Date(joiningDate),
-          employeeType: employeeType || "FULL_TIME",
+          salary: parsedSalary,
+          joiningDate: parsedJoiningDate,
+          employeeType: typeof employeeType === "string" ? employeeType : "FULL_TIME",
           status: "ACTIVE",
         },
         include: {
-          user: true
-        }
+          user: { select: { id: true, name: true, email: true, status: true } },
+          branch: true,
+          departmentLookup: true,
+          designationLookup: true,
+        },
       });
     });
 
-    await tenantPrisma.$disconnect();
+    invalidateTenantHrReferenceCache(context.orgId);
     return Response.json({ employee }, { status: 201 });
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.error("Error creating employee:", error);
     return Response.json({ error: "Server error" }, { status: 500 });
+  } finally {
+    await tenantPrisma.$disconnect();
   }
 }

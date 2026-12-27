@@ -1,6 +1,7 @@
 import { getOrgContext } from "@/lib/api-utils";
 import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
+import { normalizeEmail } from "@/lib/validation";
 
 // --- GET: Fetches all users for the organization ---
 export async function GET() {
@@ -10,11 +11,20 @@ export async function GET() {
       return Response.json({ error: "No organization context" }, { status: 400 });
     }
 
-    const { orgId, org } = context;
+    const { orgId, org, roleName, branchId } = context;
+
+    if (roleName !== "Admin" && !branchId) {
+      return Response.json({ error: "No branch assigned" }, { status: 403 });
+    }
+
     const tenantPrisma = createTenantClient(org.dbUrl);
 
     const users = await tenantPrisma.user.findMany({
-      where: { organizationId: orgId, deletedAt: null },
+      where: {
+        organizationId: orgId,
+        deletedAt: null,
+        ...(roleName === "Admin" ? {} : { branchId }),
+      },
       include: {
         branch: true,
         role: true,
@@ -32,6 +42,7 @@ export async function GET() {
         status: user.status,
         branchId: user.branchId,
         branchName: user.branch?.name ?? null,
+        roleId: user.roleId,
         role: user.role?.name ?? "Unknown",
       })) 
     });
@@ -58,8 +69,9 @@ export async function POST(request: Request) {
 
     // Now we extract roleId directly from the request body
     const { name, email, password, branchId, roleId } = await request.json();
+    const normalizedEmail = normalizeEmail(email);
     
-    if (!name || !email || !password || !branchId || !roleId) {
+    if (!name || !normalizedEmail || !password || !branchId || !roleId) {
       return Response.json({ error: "name, email, password, branchId, and roleId are required" }, { status: 400 });
     }
 
@@ -84,14 +96,14 @@ export async function POST(request: Request) {
       where: { id: roleId, organizationId: orgId }
     });
 
-    if (!roleToAssign) {
+    if (!roleToAssign || (roleToAssign.branchId && roleToAssign.branchId !== branchId)) {
       await tenantPrisma.$disconnect();
-      return Response.json({ error: "Selected role does not exist" }, { status: 404 });
+      return Response.json({ error: "Selected role is not available for this branch" }, { status: 404 });
     }
 
     // 3. Ensure email is unique
     const existingEmail = await tenantPrisma.user.findFirst({
-      where: { organizationId: orgId, email, deletedAt: null },
+      where: { organizationId: orgId, email: normalizedEmail, deletedAt: null },
     });
     
     if (existingEmail) {
@@ -107,10 +119,11 @@ export async function POST(request: Request) {
         organizationId: orgId,
         branchId,
         name: String(name).trim(),
-        email: String(email).trim().toLowerCase(),
+        email: normalizedEmail,
         passwordHash,
         roleId: roleToAssign.id, // Assigning the dynamic role!
         status: "ACTIVE",
+        companyMemberships: { create: { organizationId: orgId, companyId: branch.companyId } },
       },
     });
 
@@ -123,6 +136,7 @@ export async function POST(request: Request) {
         email: user.email,
         status: user.status,
         branchId: user.branchId,
+        roleId: roleToAssign.id,
         role: roleToAssign.name,
       },
     }, { status: 201 });

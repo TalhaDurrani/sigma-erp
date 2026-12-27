@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "@/components/ui/select";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,7 @@ const emptyForm = (): OrgFormState => ({
 export default function OrganizationsPage() {
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [modalMode, setModalMode] = useState<"create" | "edit" | "adminPassword" | null>(null);
   const [adminPasswordData, setAdminPasswordData] = useState({ newPassword: "", confirmPassword: "" });
@@ -92,10 +94,15 @@ export default function OrganizationsPage() {
 
   const query = useMemo(() => {
     const params = new URLSearchParams();
-    if (search.trim()) params.set("search", search.trim());
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
     if (statusFilter !== "ALL") params.set("status", statusFilter);
     return params.toString();
-  }, [search, statusFilter]);
+  }, [debouncedSearch, statusFilter]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const fetchOrgs = useCallback(async () => {
     setFetching(true);
@@ -329,7 +336,7 @@ export default function OrganizationsPage() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <select
+        <Select
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
           className="h-9 rounded-md border border-[var(--border)] bg-[var(--surface-strong)] px-3 text-sm text-[var(--foreground)] outline-none"
@@ -339,7 +346,7 @@ export default function OrganizationsPage() {
           <option value="SUSPENDED">Suspended</option>
           <option value="EXPIRED">Expired</option>
           <option value="ARCHIVED">Archived</option>
-        </select>
+        </Select>
         <Button variant="outline" onClick={fetchOrgs} disabled={fetching}>
           <RefreshCw className={fetching ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
           Refresh
@@ -568,7 +575,7 @@ export default function OrganizationsPage() {
                   />
                 </Field>
                 <Field label="Subscription Status">
-                  <select
+                  <Select
                     value={formData.subscriptionStatus}
                     onChange={(event) =>
                       updateForm(
@@ -581,7 +588,7 @@ export default function OrganizationsPage() {
                     <option value="ACTIVE">Active</option>
                     <option value="SUSPENDED">Suspended</option>
                     <option value="EXPIRED">Expired</option>
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Expires At">
                   <Input

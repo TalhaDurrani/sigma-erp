@@ -2,11 +2,16 @@ import { headers } from "next/headers";
 import { masterPrisma } from "@/lib/prisma/master";
 import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
+import { invalidateTenantHrReferenceCache } from "@/lib/tenant-data";
+import { getTenantSessionContext } from "@/lib/api-utils";
 
 async function getOrgContext() {
+  const signed = await getTenantSessionContext();
+  if (!signed) return null;
   const headersList = await headers();
   const orgId = headersList.get("x-organization-id");
   const roleName = headersList.get("x-role-name");
+  const branchId = headersList.get("x-branch-id");
   if (!orgId) return null;
   
   const org = await masterPrisma.organization.findUnique({
@@ -14,31 +19,32 @@ async function getOrgContext() {
   });
   
   if (!org) return null;
-  return { orgId, org, roleName };
+  return { orgId, org, roleName, branchId, companyId: signed.session.companyId, userId: signed.session.userId };
 }
 
 export async function GET() {
   try {
-    const headersList = await headers();
-    const orgId = headersList.get("x-organization-id");
-    
-    if (!orgId) {
+    const context = await getOrgContext();
+    if (!context) {
       return Response.json({ error: "No organization context" }, { status: 400 });
     }
 
-    // Get org to find tenant DB URL
-    const org = await masterPrisma.organization.findUnique({
-      where: { id: orgId },
-    });
-
-    if (!org) {
-      return Response.json({ error: "Organization not found" }, { status: 404 });
+    const { orgId, org, roleName, branchId } = context;
+    if (roleName !== "Admin" && !branchId) {
+      return Response.json({ error: "No branch assigned" }, { status: 403 });
     }
 
     // Fetch branches from tenant DB
     const tenantPrisma = createTenantClient(org.dbUrl);
+    const company = await tenantPrisma.company.findFirst({ where: { organizationId: orgId, ...(context.companyId ? { id: context.companyId } : { isDefault: true }), memberships: { some: { userId: context.userId, isActive: true } } } });
+    if (!company) { await tenantPrisma.$disconnect(); return Response.json({ error: "Company access denied" }, { status: 403 }); }
     const branches = await tenantPrisma.branch.findMany({
-      where: { organizationId: orgId, status: "ACTIVE" },
+      where: {
+        organizationId: orgId,
+        companyId: company.id,
+        status: "ACTIVE",
+        ...(roleName === "Admin" ? {} : { id: branchId! }),
+      },
       orderBy: { createdAt: "asc" },
     });
 
@@ -79,6 +85,8 @@ export async function POST(request: Request) {
     }
 
     const tenantPrisma = createTenantClient(org.dbUrl);
+    const company = await tenantPrisma.company.findFirst({ where: { organizationId: orgId, ...(context.companyId ? { id: context.companyId } : { isDefault: true }), memberships: { some: { userId: context.userId, isActive: true } } } });
+    if (!company) { await tenantPrisma.$disconnect(); return Response.json({ error: "Company access denied" }, { status: 403 }); }
     
     const existingCount = await tenantPrisma.branch.count({
       where: { organizationId: orgId, status: "ACTIVE" },
@@ -94,7 +102,7 @@ export async function POST(request: Request) {
 
     if (isHeadOffice) {
       const existingHeadOffice = await tenantPrisma.branch.findFirst({
-        where: { organizationId: orgId, status: "ACTIVE", isHeadOffice: true },
+        where: { organizationId: orgId, companyId: company.id, status: "ACTIVE", isHeadOffice: true },
       });
 
       if (existingHeadOffice) {
@@ -107,6 +115,7 @@ export async function POST(request: Request) {
       const branch = await tx.branch.create({
         data: {
           organizationId: orgId,
+          companyId: company.id,
           name,
           location,
           isHeadOffice,
@@ -157,6 +166,7 @@ export async function POST(request: Request) {
           passwordHash,
           roleId: branchRole.id,
           status: "ACTIVE",
+          companyMemberships: { create: { organizationId: orgId, companyId: company.id } },
         },
       });
 
@@ -165,7 +175,8 @@ export async function POST(request: Request) {
 
     await tenantPrisma.$disconnect();
 
-    return Response.json({ branch: branchCreation.branch, user: branchCreation.user }, { status: 201 });
+    invalidateTenantHrReferenceCache(context.orgId);
+    return Response.json({ branch: branchCreation.branch, user: branchCreation.user ? { id: branchCreation.user.id, name: branchCreation.user.name, email: branchCreation.user.email } : null }, { status: 201 });
   } catch (err) {
     console.error("Error creating branch:", err);
     return Response.json({ error: "Server error" }, { status: 500 });

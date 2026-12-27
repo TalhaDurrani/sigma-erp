@@ -15,14 +15,16 @@ export default function TenantLogin() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!subdomain && typeof window !== "undefined") {
+    const timer = window.setTimeout(() => {
       const hostname = window.location.hostname;
       const parts = hostname.split(":")[0].split(".");
       if (parts.length > 1 && parts[0] !== "www") {
         setSubdomain(parts[0]);
       }
-    }
-  }, [subdomain]);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,0 +1,17 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+type Job = { id: string; kind: string; status: string; attempts: number; maxAttempts: number; lastError: string | null; availableAt: string; leasedUntil: string | null };
+type Attempt = { id: string; jobId: string; attempt: number; status: string; startedAt: string; finishedAt: string | null; error: string | null };
+export default function FinanceJobsPage() {
+  const [jobs, setJobs] = useState<Job[]>([]), [attempts, setAttempts] = useState<Attempt[]>([]), [canRetry, setCanRetry] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false), [cursor, setCursor] = useState<string | null>(null);
+  const load = useCallback(async (next?: string) => {
+    const response = await fetch(`/api/tenant/accounting/jobs?limit=50${next ? `&cursor=${next}` : ""}`); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? "Unable to load jobs");
+    setJobs(old => next ? [...old, ...body.data] : body.data); setAttempts(old => next ? [...old, ...body.attempts] : body.attempts); setCanRetry(body.canRetry); setCursor(body.pageInfo.nextCursor);
+  }, []);
+  useEffect(() => { const timer = setTimeout(() => void load().catch(e => setError(e.message)), 0); return () => clearTimeout(timer); }, [load]);
+  async function refresh(next?: string) { setBusy(true); setError(""); try { await load(next); } catch (e) { setError(e instanceof Error ? e.message : "Request failed"); } finally { setBusy(false); } }
+  async function retry(id: string) { setBusy(true); setError(""); try { const r = await fetch("/api/tenant/accounting/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); const b = await r.json(); if (!r.ok) throw new Error(b.error ?? "Retry failed"); await load(); } catch (e) { setError(e instanceof Error ? e.message : "Retry failed"); } finally { setBusy(false); } }
+  return <main className="mx-auto max-w-6xl space-y-6 p-6"><Link href="/accounting" className="underline">Accounting & Finance</Link><h1 className="text-2xl font-bold">Jobs & integration events</h1><p>Ledger events are saved atomically with posting. A separate worker processes leased jobs. Unconfigured providers remain visibly unconfigured; no external delivery is claimed.</p><Button disabled={busy} onClick={() => void refresh()}>Refresh</Button>{error && <p role="alert" className="text-red-600">{error}</p>}{jobs.map(j => <article key={j.id} className="space-y-2 rounded-xl border p-5"><h2 className="font-bold">{j.kind} · {j.status}</h2><p>{j.id} · Attempts {j.attempts}/{j.maxAttempts} · Available {j.availableAt}</p>{j.leasedUntil && <p>Lease until {j.leasedUntil}</p>}{j.lastError && <p>{j.lastError}</p>}{canRetry && ["FAILED", "UNCONFIGURED"].includes(j.status) && <Button variant="outline" disabled={busy || j.attempts >= 20} onClick={() => void retry(j.id)}>Retry after resolving configuration</Button>}<details><summary>Processing attempts</summary>{attempts.filter(a => a.jobId === j.id).map(a => <p key={a.id}>Attempt {a.attempt} · {a.status} · {a.startedAt}{a.error ? ` · ${a.error}` : ""}</p>)}</details></article>)}{!jobs.length && <p>No jobs in this company/book.</p>}{cursor && <Button disabled={busy} variant="outline" onClick={() => void refresh(cursor)}>Load more jobs</Button>}</main>;
+}

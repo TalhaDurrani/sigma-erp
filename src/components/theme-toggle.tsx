@@ -1,23 +1,21 @@
 "use client";
+import { Select } from "@/components/ui/select";
 
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="rounded-xl h-10 w-10 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-    >
-      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+    <label className="erp-theme-selector" data-theme-switcher>
+      <Sun className="h-4 w-4 dark:hidden" aria-hidden="true"/>
+      <Moon className="hidden h-4 w-4 dark:block" aria-hidden="true"/>
+      <span className="sr-only">Appearance</span>
+      <Select aria-label="Appearance" value={theme ?? "system"} onChange={event => setTheme(event.target.value)}>
+        <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
+      </Select>
+    </label>
   );
 }

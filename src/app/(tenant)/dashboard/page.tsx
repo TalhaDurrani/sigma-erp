@@ -1,15 +1,13 @@
 "use client";
+import { Select } from "@/components/ui/select";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
-  Building2, 
   Users, 
   MapPin, 
-  LogOut, 
-  ChevronDown,
   Plus,
   Edit,
   Archive,
@@ -26,10 +24,10 @@ import {
   ShoppingCart,
   TrendingUp,
   ClipboardList,
-  Truck
+  Truck,
+  type LucideIcon,
 } from "lucide-react";
-import { MODULE_LABELS, MODULES } from "@/lib/modules";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { MODULE_LABELS, MODULES, type ModuleId } from "@/lib/modules";
 
 interface Branch {
   id: string;
@@ -38,21 +36,21 @@ interface Branch {
   isHeadOffice: boolean;
 }
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  branchId: string | null;
-}
 
 interface TenantUser {
   id: string;
   name: string;
   email: string;
   role: string;
+  roleId: string;
   branchName: string | null;
   status: string;
+}
+
+interface Role {
+  id: string;
+  name: string;
+  branchId: string | null;
 }
 
 interface OrgInfo {
@@ -61,16 +59,18 @@ interface OrgInfo {
   subdomain: string;
   currency: string;
   activeModules: string[];
+  availableRoutes: string[];
   maxBranches: number;
 }
 
 export default function TenantDashboard() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
   const [org, setOrg] = useState<OrgInfo | null>(null);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [tenantUsers, setTenantUsers] = useState<TenantUser[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [currentBranch, setCurrentBranch] = useState<Branch | null>(null);
+  const [capabilities, setCapabilities] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [branchModalMode, setBranchModalMode] = useState<"create" | "edit" | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
@@ -90,53 +90,36 @@ export default function TenantDashboard() {
     email: "",
     password: "",
     branchId: "",
+    roleId: "",
   });
   const [userSaving, setUserSaving] = useState(false);
   const [userError, setUserError] = useState("");
 
   const fetchDashboardData = useCallback(async () => {
-    await Promise.all([
-      fetch("/api/tenant/me").then((r) => r.json()),
-      fetch("/api/tenant/org").then((r) => r.json()),
-      fetch("/api/tenant/branches").then((r) => r.json()),
-      fetch("/api/tenant/users").then((r) => r.json()),
-    ]).then(([userData, orgData, branchesData, usersData]) => {
-      setUser(userData.user);
-      setOrg(orgData.org);
-      setBranches(branchesData.branches);
-      setTenantUsers(usersData.users || []);
+    try {
+      const response = await fetch("/api/tenant/dashboard");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load dashboard");
 
-      // Set current branch from user preference or head office
-      const userBranch = branchesData.branches.find((b: Branch) => b.id === userData.user.branchId);
-      const headOffice = branchesData.branches.find((b: Branch) => b.isHeadOffice);
-      setCurrentBranch(userBranch || headOffice || branchesData.branches[0] || null);
+      setOrg(data.org);
+      setCapabilities(data.capabilities ?? {});
+      setBranches(data.branches || []);
+      setTenantUsers(data.users || []);
+      setRoles(data.roles || []);
 
+      const userBranch = data.branches.find((branch: Branch) => branch.id === data.user.branchId);
+      const headOffice = data.branches.find((branch: Branch) => branch.isHeadOffice);
+      setCurrentBranch(userBranch || headOffice || data.branches[0] || null);
       setLoading(false);
-    }).catch(() => {
+    } catch {
       router.push("/login");
-    });
+    }
   }, [router]);
 
   useEffect(() => {
-    void fetchDashboardData();
+    const timer = window.setTimeout(() => void fetchDashboardData(), 0);
+    return () => window.clearTimeout(timer);
   }, [fetchDashboardData]);
-
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-  };
-
-  const handleBranchSwitch = async (branchId: string) => {
-    const res = await fetch("/api/tenant/switch-branch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ branchId }),
-    });
-    if (!res.ok) return;
-    const newBranch = branches.find(b => b.id === branchId);
-    setCurrentBranch(newBranch || null);
-    router.refresh();
-  };
 
   const openCreateBranch = () => {
     setBranchError("");
@@ -237,6 +220,7 @@ export default function TenantDashboard() {
       email: "",
       password: "",
       branchId: currentBranch?.id ?? "",
+      roleId: "",
     });
     setUserModalOpen(true);
   };
@@ -253,6 +237,12 @@ export default function TenantDashboard() {
 
     if (!userForm.branchId) {
       setUserError("Select a branch for the user.");
+      setUserSaving(false);
+      return;
+    }
+
+    if (!userForm.roleId) {
+      setUserError("Select a role for the user.");
       setUserSaving(false);
       return;
     }
@@ -289,7 +279,7 @@ export default function TenantDashboard() {
     );
   }
 
-  const modulesConfig: Record<string, any> = {
+  const modulesConfig: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
     hr: { icon: UserCircle, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
     payroll: { icon: Banknote, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
     recruitment: { icon: Briefcase, color: "text-indigo-500", bg: "bg-indigo-50 dark:bg-indigo-900/20" },
@@ -312,81 +302,20 @@ export default function TenantDashboard() {
     ...(modulesConfig[id] || modulesConfig.hr)
   }));
 
+  const moduleRoutes: Partial<Record<ModuleId, string>> = {
+    hr: "/hr",
+    leave: "/hr/leaves",
+    accounting: "/accounting",
+    expenses: "/expenses",
+  };
+
   const activeModulesList = org?.activeModules || [];
-  const isAdmin = user?.role === "Admin";
+  const availableRoles = roles.filter(
+    (role) => !role.branchId || role.branchId === userForm.branchId
+  );
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(var(--accent),0.05),_transparent_25%),linear-gradient(180deg,_var(--background)_0%,_var(--gradient-mid)_40%,_var(--background)_100%)]">
-      {/* Header */}
-      <header className="glass-card border-b border-[var(--border)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-[var(--foreground)]">
-                  {org?.name || "Organization"}
-                </h1>
-                <p className="text-xs text-[var(--foreground-muted)]">{org?.subdomain}.sigma-erp.com</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              {/* Branch Switcher */}
-              {isAdmin && branches.length > 1 && (
-                <div className="relative group">
-                  <button className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--surface-muted)] text-sm font-medium text-[var(--foreground)] hover:bg-[var(--surface-strong)] transition-colors border border-[var(--border)]">
-                    <MapPin className="w-4 h-4" />
-                    {currentBranch?.name || "Select Branch"}
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                  <div className="glass-panel absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                    <div className="py-2">
-                      <p className="px-4 py-2 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-                        Switch Branch
-                      </p>
-                      {branches.map((branch) => (
-                        <button
-                          key={branch.id}
-                          onClick={() => handleBranchSwitch(branch.id)}
-                          className={`w-full px-4 py-2 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center justify-between ${
-                            currentBranch?.id === branch.id ? "bg-zinc-50 dark:bg-zinc-800/50 text-indigo-600 dark:text-indigo-400" : "text-zinc-700 dark:text-zinc-300"
-                          }`}
-                        >
-                          <span>{branch.name}</span>
-                          {branch.isHeadOffice && (
-                            <span className="text-xs bg-[var(--surface-muted)] px-2 py-0.5 rounded text-[var(--foreground-muted)]">
-                              HQ
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* User Menu */}
-              <div className="flex items-center gap-3">
-                <div className="text-right hidden sm:block">
-                  <p className="text-sm font-medium text-[var(--foreground)]">{user?.name}</p>
-                  <p className="text-xs text-[var(--foreground-muted)]">{user?.role}</p>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </div>
-                <Button variant="ghost" size="icon" onClick={handleLogout} className="text-[var(--foreground-muted)] hover:text-red-600">
-                  <LogOut className="w-5 h-5" />
-                </Button>
-                <ThemeToggle />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Main Content */}
       <main className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
@@ -439,16 +368,18 @@ export default function TenantDashboard() {
         {/* Modules Grid */}
         <h3 className="text-lg font-semibold text-[var(--foreground)] mb-4">Modules</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {modules.map((module) => {
+          {modules.filter(module => activeModulesList.includes(module.id) && !!moduleRoutes[module.id] && org?.availableRoutes?.includes(moduleRoutes[module.id]!)).map((module) => {
             const isActive = activeModulesList.includes(module.id);
+            const destination = moduleRoutes[module.id];
+            const isAvailable = isActive && Boolean(destination);
             return (
               <div
                 key={module.id}
-                onClick={() => isActive && router.push(`/hr`)}
-                className={`relative group p-6 transition-all cursor-pointer ${
-                  isActive
-                    ? "glass-card overflow-hidden rounded-2xl hover:bg-[var(--surface-muted)]"
-                    : "rounded-2xl bg-[var(--surface-muted)] border border-transparent opacity-60"
+                onClick={() => destination && isActive && router.push(destination)}
+                className={`relative group p-6 transition-all ${
+                  isAvailable
+                    ? "glass-card overflow-hidden rounded-2xl hover:bg-[var(--surface-muted)] cursor-pointer"
+                    : "rounded-2xl bg-[var(--surface-muted)] border border-transparent opacity-60 cursor-default"
                 }`}
               >
                 <div className={`w-12 h-12 rounded-lg ${module.bg} flex items-center justify-center mb-4`}>
@@ -456,7 +387,11 @@ export default function TenantDashboard() {
                 </div>
                 <h4 className="font-semibold text-[var(--foreground)]">{module.name}</h4>
                 <p className="text-sm text-[var(--foreground-muted)] mt-1">
-                  {isActive ? "Click to open" : "Module not activated"}
+                  {!isActive
+                    ? "Module not activated"
+                    : isAvailable
+                      ? "Click to open"
+                      : "Module setup is next"}
                 </p>
                 {!isActive && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[var(--background)]/80 rounded-[2rem] backdrop-blur-sm">
@@ -469,7 +404,7 @@ export default function TenantDashboard() {
         </div>
 
         {/* Branch Info */}
-        <div className="mt-8 glass-card overflow-hidden rounded-2xl border border-[var(--border)] p-6">
+        <div id="branches" className="mt-8 glass-card overflow-hidden rounded-2xl border border-[var(--border)] p-6">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-lg font-semibold text-[var(--foreground)]">Branches</h3>
@@ -477,7 +412,7 @@ export default function TenantDashboard() {
                 {branches.length} of {org?.maxBranches} allowed
               </span>
             </div>
-            {isAdmin && (
+            {capabilities.manageBranches && (
               <Button onClick={openCreateBranch} disabled={branches.length >= (org?.maxBranches ?? 0)}>
                 <Plus className="w-4 h-4" />
                 Add Branch
@@ -514,7 +449,7 @@ export default function TenantDashboard() {
                       Head Office
                     </span>
                   )}
-                  {isAdmin && (
+                  {capabilities.manageBranches && (
                     <>
                       <Button variant="outline" size="sm" onClick={() => openEditBranch(branch)}>
                         <Edit className="w-4 h-4" />
@@ -534,7 +469,7 @@ export default function TenantDashboard() {
           </div>
         </div>
 
-        <div className="mt-8 glass-card overflow-hidden rounded-2xl p-6">
+        {capabilities.viewUsers && <div id="users" className="mt-8 glass-card overflow-hidden rounded-2xl p-6">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-lg font-semibold text-[var(--foreground)]">Organization Users</h3>
@@ -542,7 +477,7 @@ export default function TenantDashboard() {
                 {tenantUsers.length} current users
               </span>
             </div>
-            {isAdmin && (
+            {capabilities.manageUsers && (
               <Button onClick={openCreateUser}>
                 <Plus className="w-4 h-4" />
                 Add User
@@ -584,7 +519,7 @@ export default function TenantDashboard() {
               ))
             )}
           </div>
-        </div>
+        </div>}
       </main>
 
       {userModalOpen && (
@@ -638,10 +573,16 @@ export default function TenantDashboard() {
               </label>
               <label>
                 <span className="mb-1 block text-sm font-medium text-[var(--foreground)]">Branch</span>
-                <select
+                <Select
                   required
                   value={userForm.branchId}
-                  onChange={(event) => setUserForm((current) => ({ ...current, branchId: event.target.value }))}
+                  onChange={(event) =>
+                    setUserForm((current) => ({
+                      ...current,
+                      branchId: event.target.value,
+                      roleId: "",
+                    }))
+                  }
                   className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-base text-[var(--foreground)] outline-none transition backdrop-blur-xl focus:border-[rgb(var(--accent))] focus:ring-2 focus:ring-[rgba(var(--accent),0.2)] md:text-sm"
                 >
                   <option value="">Select a branch</option>
@@ -650,7 +591,25 @@ export default function TenantDashboard() {
                       {branch.name}
                     </option>
                   ))}
-                </select>
+                </Select>
+              </label>
+              <label>
+                <span className="mb-1 block text-sm font-medium text-[var(--foreground)]">Role</span>
+                <Select
+                  required
+                  value={userForm.roleId}
+                  onChange={(event) =>
+                    setUserForm((current) => ({ ...current, roleId: event.target.value }))
+                  }
+                  className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-base text-[var(--foreground)] outline-none transition backdrop-blur-xl focus:border-[rgb(var(--accent))] focus:ring-2 focus:ring-[rgba(var(--accent),0.2)] md:text-sm"
+                >
+                  <option value="">Select a role</option>
+                  {availableRoles.map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
+                </Select>
               </label>
               {userError && (
                 <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">

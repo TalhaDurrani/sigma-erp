@@ -45,6 +45,7 @@ export async function POST(request: Request) {
         id: branchId,
         organizationId: orgId,
         status: "ACTIVE",
+        company: { ...(session.companyId ? { id: session.companyId } : { isDefault: true }), memberships: { some: { userId: session.userId, isActive: true } } },
       },
     });
     await tenantPrisma.$disconnect();
@@ -60,6 +61,8 @@ export async function POST(request: Request) {
       name: session.name,
       organizationId: session.organizationId,
       branchId,
+      companyId: branch.companyId,
+      bookId: session.bookId,
       roleId: session.roleId,
       roleName: session.roleName,
       permissions: session.permissions,
@@ -68,6 +71,7 @@ export async function POST(request: Request) {
     // Update cookie
     cookieStore.set(TENANT_COOKIE_NAME, newToken, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: TENANT_MAX_AGE_SECONDS,
       path: "/",

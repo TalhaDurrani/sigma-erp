@@ -1,43 +1,85 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PERMISSIONS } from "@/lib/permissions";
 
 const permissionGroups = {
+  "Point of Sale": [
+    { label: "View POS", value: PERMISSIONS.POS_VIEW },
+    { label: "Operate Cashier Shifts", value: PERMISSIONS.POS_CASHIER },
+    { label: "Manage Registers, Refunds and Reconciliation", value: PERMISSIONS.POS_MANAGER },
+  ],
+  "Core Administration": [
+    { label: "View Users", value: PERMISSIONS.CORE_USERS_VIEW },
+    { label: "Manage Users", value: PERMISSIONS.CORE_USERS_MANAGE },
+    { label: "View Branches", value: PERMISSIONS.CORE_BRANCHES_VIEW },
+    { label: "Manage Branches", value: PERMISSIONS.CORE_BRANCHES_MANAGE },
+    { label: "Manage Roles", value: PERMISSIONS.CORE_ROLES_MANAGE },
+  ],
   "Human Resources": [
     { label: "View Employees", value: PERMISSIONS.HR_EMPLOYEES_VIEW },
     { label: "Manage Employees", value: PERMISSIONS.HR_EMPLOYEES_MANAGE },
     { label: "View Departments", value: PERMISSIONS.HR_DEPARTMENTS_VIEW },
     { label: "Manage Departments", value: PERMISSIONS.HR_DEPARTMENTS_MANAGE },
+    { label: "View Attendance", value: PERMISSIONS.HR_ATTENDANCE_VIEW },
+    { label: "Manage Attendance", value: PERMISSIONS.HR_ATTENDANCE_MANAGE },
+    { label: "View Leave", value: PERMISSIONS.HR_LEAVE_VIEW },
+    { label: "Manage Leave", value: PERMISSIONS.HR_LEAVE_MANAGE },
   ],
   "Inventory": [
     { label: "View Products", value: PERMISSIONS.INVENTORY_PRODUCTS_VIEW },
     { label: "Manage Products", value: PERMISSIONS.INVENTORY_PRODUCTS_MANAGE },
   ],
-  "Finance": [
+  "Sales & Invoicing": [
     { label: "View Invoices", value: PERMISSIONS.INVOICE_VIEW },
     { label: "Manage Invoices", value: PERMISSIONS.INVOICE_MANAGE },
-  ]
+  ],
+  "Accounting & Finance": [
+    { label: "View Accounting", value: PERMISSIONS.ACCOUNTING_VIEW },
+    { label: "Prepare Finance Documents", value: PERMISSIONS.ACCOUNTING_PREPARE },
+    { label: "Approve Finance Documents", value: PERMISSIONS.ACCOUNTING_APPROVE },
+    { label: "Post Approved Finance Documents", value: PERMISSIONS.ACCOUNTING_POST },
+    { label: "Post and Reverse Settlements", value: PERMISSIONS.ACCOUNTING_SETTLEMENT_PAY },
+    { label: "Close and Reopen Periods", value: PERMISSIONS.ACCOUNTING_CLOSE },
+    { label: "View Financial Reports", value: PERMISSIONS.ACCOUNTING_REPORTS_VIEW },
+    { label: "Manage Accounts", value: PERMISSIONS.ACCOUNTING_ACCOUNTS_MANAGE },
+    { label: "Configure Accounting", value: PERMISSIONS.ACCOUNTING_CONFIG_MANAGE },
+    { label: "Manage Companies and Memberships", value: PERMISSIONS.ACCOUNTING_COMPANIES_MANAGE },
+    { label: "Manage Jobs and Retries", value: PERMISSIONS.ACCOUNTING_JOBS_MANAGE },
+    { label: "Reconcile Bank Transactions", value: PERMISSIONS.ACCOUNTING_BANK_RECONCILE },
+    { label: "Legacy Journal Management", value: PERMISSIONS.ACCOUNTING_ENTRIES_MANAGE },
+  ],
+  "Expenses": [
+    { label: "View Expenses", value: PERMISSIONS.EXPENSES_VIEW },
+    { label: "Prepare Expense Claims", value: PERMISSIONS.EXPENSES_CREATE },
+    { label: "Approve Expense Claims", value: PERMISSIONS.EXPENSES_APPROVE },
+    { label: "Post Expense Claims", value: PERMISSIONS.EXPENSES_POST },
+    { label: "Pay Reimbursements", value: PERMISSIONS.EXPENSES_PAY },
+    { label: "Configure Expense Categories", value: PERMISSIONS.EXPENSES_CONFIG_MANAGE },
+  ],
 };
 
+interface RoleRecord {
+  id: string;
+  name: string;
+  isSystem: boolean;
+  permissions: Record<string, boolean>;
+  _count?: { users: number };
+}
+
 export default function RolesPage() {
-  const [roles, setRoles] = useState<any[]>([]);
+  const [roles, setRoles] = useState<RoleRecord[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Form State
-  const [editingRole, setEditingRole] = useState<any>(null); // Null = Create, Object = Edit
+  const [editingRole, setEditingRole] = useState<RoleRecord | null>(null);
   const [roleName, setRoleName] = useState("");
   const [selectedPermissions, setSelectedPermissions] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    fetchRoles();
-  }, []);
-
-  const fetchRoles = async () => {
-    setLoading(true);
+  const fetchRoles = useCallback(async () => {
     try {
       const res = await fetch("/api/tenant/roles");
       const data = await res.json();
@@ -47,7 +89,15 @@ export default function RolesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchRoles();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [fetchRoles]);
 
   const handleCheckboxChange = (permValue: string, checked: boolean) => {
     setSelectedPermissions(prev => ({ ...prev, [permValue]: checked }));
@@ -62,11 +112,11 @@ export default function RolesPage() {
   };
 
   // Open modal for EDITING
-  const openEditModal = (role: any) => {
+  const openEditModal = (role: RoleRecord) => {
     setEditingRole(role);
     setRoleName(role.name);
     // Parse the JSON object from the database into our state
-    setSelectedPermissions(typeof role.permissions === 'object' ? role.permissions : {});
+    setSelectedPermissions(role.permissions ?? {});
     setIsModalOpen(true);
   };
 
@@ -75,7 +125,7 @@ export default function RolesPage() {
     e.preventDefault();
     try {
       const cleanPermissions = Object.fromEntries(
-        Object.entries(selectedPermissions).filter(([_, val]) => val)
+        Object.entries(selectedPermissions).filter(([, value]) => value)
       );
 
       const url = editingRole ? `/api/tenant/roles/${editingRole.id}` : "/api/tenant/roles";
@@ -89,7 +139,7 @@ export default function RolesPage() {
 
       if (res.ok) {
         setIsModalOpen(false);
-        fetchRoles();
+        void fetchRoles();
       } else {
         const errorData = await res.json();
         alert(`Error: ${errorData.error}`);
@@ -106,7 +156,7 @@ export default function RolesPage() {
     try {
       const res = await fetch(`/api/tenant/roles/${id}`, { method: "DELETE" });
       if (res.ok) {
-        fetchRoles();
+        void fetchRoles();
       } else {
         const errorData = await res.json();
         alert(`Error: ${errorData.error}`);

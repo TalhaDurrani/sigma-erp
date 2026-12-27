@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-pos/
+/.next-pos-build/
+/tests/.pos-fixture.json
 /out/
 
 # production

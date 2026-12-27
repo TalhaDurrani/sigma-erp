@@ -2,45 +2,98 @@
 
 :root {
   color-scheme: light;
-  --background: #fdfdfe;
-  --gradient-mid: rgba(248, 250, 252, 0.8);
-  --surface: rgba(255, 255, 255, 0.8);
-  --surface-strong: rgba(255, 255, 255, 0.9);
-  --surface-muted: rgba(0, 0, 0, 0.02);
-  --border: rgba(0, 0, 0, 0.04);
-  --foreground: #1c1c1e;
-  --foreground-muted: #8e8e93;
-  --muted: #636366;
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-  --ring: rgba(0, 122, 255, 0.1);
-  --accent: 0, 122, 255;
-  --success: 52, 199, 89;
-  --warning: 255, 149, 0;
-  --danger: 255, 59, 48;
-  --info: 0, 122, 255;
+  --background: #F4F5F0;
+  --gradient-mid: #ECEFE8;
+  --surface: #FFFFFF;
+  --surface-strong: #FFFFFF;
+  --surface-muted: #ECEFE8;
+  --sidebar: #FFFFFF;
+  --border: #DCE3DA;
+  --input-border: #849087;
+  --foreground: #17231B;
+  --foreground-muted: #59665D;
+  --muted: #59665D;
+  --primary: #176B46;
+  --primary-hover: #24573B;
+  --interactive: #168052;
+  --link: #176B46;
+  --focus: #168052;
+  --nav-active: #DCE8DB;
+  --nav-active-text: #176B46;
+  --warm-accent: #A98A55;
+  --shadow: 0 2px 8px rgb(23 35 27 / 0.035);
+  --ring: rgb(22 128 82 / 0.2);
+  --accent: 23, 107, 70;
+  --success: 23, 107, 70;
+  --warning: 146, 89, 13;
+  --danger: 176, 48, 48;
+  --info: 36, 87, 59;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #000000;
-  --gradient-mid: rgba(28, 28, 30, 0.6);
-  --surface: rgba(28, 28, 30, 0.65);
-  --surface-strong: rgba(44, 44, 46, 0.75);
-  --surface-muted: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.08);
-  --foreground: #ffffff;
-  --foreground-muted: #8e8e93;
-  --muted: #aeaeb2;
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --ring: rgba(10, 132, 255, 0.2);
-  --accent: 10, 132, 255;
-  --success: 48, 209, 88;
-  --warning: 255, 159, 10;
-  --danger: 255, 69, 58;
-  --info: 10, 132, 255;
+  --background: #0B100E;
+  --gradient-mid: #10251C;
+  --surface: #10251C;
+  --surface-strong: #1D382B;
+  --surface-muted: #162D22;
+  --sidebar: #0E1B15;
+  --border: #293A30;
+  --input-border: #75847A;
+  --foreground: #F1F4F0;
+  --foreground-muted: #A4B0A7;
+  --muted: #A6B99B;
+  --primary: #08734C;
+  --primary-hover: #164631;
+  --interactive: #239568;
+  --link: #48A77A;
+  --focus: #48A77A;
+  --nav-active: #164631;
+  --nav-active-text: #F1F4F0;
+  --warm-accent: #D5C9A5;
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  --ring: rgb(72 167 122 / 0.25);
+  --accent: 72, 167, 122;
+  --success: 72, 167, 122;
+  --warning: 224, 179, 87;
+  --danger: 242, 137, 137;
+  --info: 166, 185, 155;
 }
 
 @theme inline {
+  --color-blue-50: #DCE8DB;
+  --color-blue-100: #DCE8DB;
+  --color-blue-200: #A6B99B;
+  --color-blue-300: #48A77A;
+  --color-blue-400: #48A77A;
+  --color-blue-500: #239568;
+  --color-blue-600: #08734C;
+  --color-blue-700: #176B46;
+  --color-blue-800: #24573B;
+  --color-blue-900: #164631;
+  --color-blue-950: #10251C;
+  --color-indigo-50: #DCE8DB;
+  --color-indigo-100: #DCE8DB;
+  --color-indigo-200: #A6B99B;
+  --color-indigo-300: #48A77A;
+  --color-indigo-400: #48A77A;
+  --color-indigo-500: #239568;
+  --color-indigo-600: #08734C;
+  --color-indigo-700: #176B46;
+  --color-indigo-800: #24573B;
+  --color-indigo-900: #164631;
+  --color-indigo-950: #10251C;
+  --color-purple-50: #DCE8DB;
+  --color-purple-100: #DCE8DB;
+  --color-purple-200: #A6B99B;
+  --color-purple-300: #48A77A;
+  --color-purple-400: #48A77A;
+  --color-purple-500: #239568;
+  --color-purple-600: #08734C;
+  --color-purple-700: #176B46;
+  --color-purple-800: #24573B;
+  --color-purple-900: #164631;
+  --color-purple-950: #10251C;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -49,9 +102,7 @@
 
 html {
   min-height: 100%;
-  background: radial-gradient(circle at top, rgba(96, 165, 250, 0.18), transparent 28%),
-    radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.16), transparent 22%),
-    linear-gradient(180deg, var(--background) 0%, var(--gradient-mid) 40%, var(--background) 100%);
+  background: var(--background);
 }
 
 body {
@@ -70,14 +121,14 @@ body {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.32);
+  background: rgba(72, 167, 122, 0.32);
   color: inherit;
 }
 
 .glass-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(22px);
+  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(22px);
   box-shadow: var(--shadow);
 }
@@ -85,7 +136,7 @@ body {
 .glass-panel {
   background: var(--surface-strong);
   border: 1px solid var(--border);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(18px);
 }
 

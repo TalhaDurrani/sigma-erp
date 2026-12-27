@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { masterPrisma } from "@/lib/prisma/master";
+import { getCachedOrganizationBySubdomain } from "@/lib/master-data";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -15,10 +15,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Missing subdomain", { status: 400 });
   }
 
-  const org = await masterPrisma.organization.findUnique({
-    where: { subdomain },
-    include: { subscription: true },
-  });
+  const org = await getCachedOrganizationBySubdomain(subdomain);
 
   if (!org) {
     return new NextResponse("Organization not found", { status: 404 });
@@ -32,7 +29,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Organization is not ready", { status: 503 });
   }
 
-  if (org.subscription && org.subscription.expiresAt < new Date()) {
+  if (org.subscription && new Date(org.subscription.expiresAt) < new Date()) {
     return new NextResponse("Subscription expired", { status: 403 });
   }
 

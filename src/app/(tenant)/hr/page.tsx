@@ -1,9 +1,11 @@
 "use client";
+import { Select } from "@/components/ui/select";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatDecimalString } from "@/lib/format-decimal";
 import { 
   Users, 
   Building2, 
@@ -15,10 +17,14 @@ import {
   Briefcase,
   Calendar,
   X,
-  DollarSign,
-  UserPlus
+  Banknote,
+  UserPlus,
+  Clock3,
+  CalendarDays,
+  Settings,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 
 interface Employee {
   id: string;
@@ -28,8 +34,8 @@ interface Employee {
   };
   departmentLookup: { name: string } | null;
   designationLookup: { name: string } | null;
-  branch: { name: string } | null;
-  salary: number;
+  branch: { name: string; company?: { functionalCurrency: string; locale: string } } | null;
+  salary: string | number;
   joiningDate: string;
   status: string;
 }
@@ -46,12 +52,18 @@ interface Branch {
   name: string;
 }
 
+interface CurrentUser {
+  role: string;
+  permissions: Record<string, boolean>;
+}
+
 export default function HRPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"employees" | "departments">("employees");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -78,29 +90,39 @@ export default function HRPage() {
   });
 
   const fetchHRData = useCallback(async () => {
-    setLoading(true);
     try {
-      const [empRes, deptRes, branchRes] = await Promise.all([
+      const [empRes, deptRes, branchRes, meRes] = await Promise.all([
         fetch("/api/tenant/hr/employees"),
         fetch("/api/tenant/hr/departments"),
-        fetch("/api/tenant/branches")
+        fetch("/api/tenant/branches"),
+        fetch("/api/tenant/me"),
       ]);
+      if (!empRes.ok || !deptRes.ok || !branchRes.ok || !meRes.ok) {
+        throw new Error("You do not have access to this HR workspace.");
+      }
       const empData = await empRes.json();
       const deptData = await deptRes.json();
       const branchData = await branchRes.json();
+      const meData = await meRes.json();
       
       setEmployees(empData.employees || []);
       setDepartments(deptData.departments || []);
       setBranches(branchData.branches || []);
+      setCurrentUser(meData.user || null);
     } catch (error) {
       console.error("Failed to fetch HR data", error);
+      setError(error instanceof Error ? error.message : "Failed to fetch HR data");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchHRData();
+    const timer = window.setTimeout(() => {
+      void fetchHRData();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [fetchHRData]);
 
   const handleAddEmployee = async (e: React.FormEvent) => {
@@ -118,7 +140,7 @@ export default function HRPage() {
         throw new Error(data.error || "Failed to add employee");
       }
       setEmployeeModalOpen(false);
-      fetchHRData();
+      void fetchHRData();
       setEmpForm({
         name: "",
         email: "",
@@ -150,7 +172,7 @@ export default function HRPage() {
         throw new Error(data.error || "Failed to add department");
       }
       setDeptModalOpen(false);
-      fetchHRData();
+      void fetchHRData();
       setDeptForm({ name: "", branchId: "" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error saving");
@@ -167,6 +189,20 @@ export default function HRPage() {
   const filteredDepartments = departments.filter(dept =>
     dept.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const isAdmin = currentUser?.role === "Admin";
+  const canManageEmployees =
+    isAdmin || hasPermission(currentUser?.permissions, PERMISSIONS.HR_EMPLOYEES_MANAGE);
+  const canManageDepartments =
+    isAdmin || hasPermission(currentUser?.permissions, PERMISSIONS.HR_DEPARTMENTS_MANAGE);
+  const canViewAttendance =
+    isAdmin || hasPermission(currentUser?.permissions, PERMISSIONS.HR_ATTENDANCE_VIEW);
+  const canViewLeave =
+    isAdmin || hasPermission(currentUser?.permissions, PERMISSIONS.HR_LEAVE_VIEW);
+  const canManageLeave =
+    isAdmin || hasPermission(currentUser?.permissions, PERMISSIONS.HR_LEAVE_MANAGE);
+  const canAddCurrentTab =
+    activeTab === "employees" ? canManageEmployees : canManageDepartments;
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(var(--accent),0.05),_transparent_25%),linear-gradient(180deg,_var(--background)_0%,_var(--gradient-mid)_40%,_var(--background)_100%)]">
@@ -198,13 +234,15 @@ export default function HRPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button 
-                className="h-11 px-6 rounded-2xl shadow-lg shadow-[rgba(var(--accent),0.2)]" 
-                onClick={() => activeTab === "employees" ? setEmployeeModalOpen(true) : setDeptModalOpen(true)}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add {activeTab === "employees" ? "Employee" : "Department"}
-              </Button>
+              {canAddCurrentTab && (
+                <Button
+                  className="h-11 px-6 rounded-2xl shadow-lg shadow-[rgba(var(--accent),0.2)]"
+                  onClick={() => activeTab === "employees" ? setEmployeeModalOpen(true) : setDeptModalOpen(true)}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add {activeTab === "employees" ? "Employee" : "Department"}
+                </Button>
+              )}
               <ThemeToggle />
             </div>
           </div>
@@ -212,6 +250,27 @@ export default function HRPage() {
       </header>
 
       <main className="w-full px-4 sm:px-6 lg:px-8 py-10">
+        <div className="mb-6 flex flex-wrap justify-center gap-3">
+          {canViewAttendance && (
+            <Button variant="outline" onClick={() => router.push("/hr/attendance")}>
+              <Clock3 className="w-4 h-4" />
+              Attendance
+            </Button>
+          )}
+          {canViewLeave && (
+            <Button variant="outline" onClick={() => router.push("/hr/leaves")}>
+              <CalendarDays className="w-4 h-4" />
+              Leave Requests
+            </Button>
+          )}
+          {canManageLeave && (
+            <Button variant="outline" onClick={() => router.push("/hr/settings")}>
+              <Settings className="w-4 h-4" />
+              Leave Workflows
+            </Button>
+          )}
+        </div>
+
         {/* Tabs Control */}
         <div className="flex gap-2 mb-10 p-1.5 glass-card rounded-[1.5rem] w-fit mx-auto shadow-sm">
           <button
@@ -300,7 +359,7 @@ export default function HRPage() {
                       <div className="flex flex-col">
                         <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--foreground-muted)]">Salary</span>
                         <span className="text-lg font-black text-[var(--foreground)]">
-                          ${emp.salary.toLocaleString()}
+                          <bdi>{emp.branch?.company?.functionalCurrency ?? ""} {formatDecimalString(emp.salary, emp.branch?.company?.locale ?? "en")}</bdi>
                         </span>
                       </div>
                       <Button variant="ghost" className="rounded-2xl text-xs font-bold text-indigo-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20">
@@ -316,10 +375,12 @@ export default function HRPage() {
                     </div>
                     <h3 className="text-2xl font-bold text-[var(--foreground)]">No employees yet</h3>
                     <p className="text-[var(--foreground-muted)] mt-2 max-w-sm mx-auto">Build your team by onboarding new employees to the organization.</p>
-                    <Button onClick={() => setEmployeeModalOpen(true)} className="mt-8 rounded-2xl h-12 px-8 shadow-lg shadow-[rgba(var(--accent),0.2)]">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Onboard First Employee
-                    </Button>
+                    {canManageEmployees && (
+                      <Button onClick={() => setEmployeeModalOpen(true)} className="mt-8 rounded-2xl h-12 px-8 shadow-lg shadow-[rgba(var(--accent),0.2)]">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Onboard First Employee
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
@@ -414,7 +475,7 @@ export default function HRPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-sm font-bold text-[var(--foreground)] ml-1">Branch</label>
-                  <select 
+                  <Select 
                     required
                     className="h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 text-sm text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[rgba(var(--accent),0.2)]"
                     value={empForm.branchId}
@@ -422,29 +483,31 @@ export default function HRPage() {
                   >
                     <option value="">Select Branch</option>
                     {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-bold text-[var(--foreground)] ml-1">Department</label>
-                  <select 
+                  <Select 
                     className="h-12 w-full rounded-2xl border border-zinc-200/80 bg-white/50 px-4 text-sm dark:border-zinc-800 dark:bg-zinc-900/50 outline-none focus:ring-2 focus:ring-indigo-500/20"
                     value={empForm.departmentId}
                     onChange={e => setEmpForm({...empForm, departmentId: e.target.value})}
                   >
                     <option value="">Select Department</option>
                     {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-[var(--foreground)] ml-1">Monthly Salary ($)</label>
+                  <label className="text-sm font-bold text-[var(--foreground)] ml-1">Monthly salary (selected branch company currency)</label>
                   <div className="relative">
-                    <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                    <Banknote className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                     <Input 
                       required 
                       type="number" 
+                      min="0"
+                      step="0.000001"
                       placeholder="5000" 
                       className="h-12 rounded-2xl pl-10" 
                       value={empForm.salary}
@@ -505,7 +568,7 @@ export default function HRPage() {
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300 ml-1">Branch</label>
-                <select 
+                <Select 
                   required
                   className="h-12 w-full rounded-2xl border border-zinc-200/80 bg-white/50 px-4 text-sm dark:border-zinc-800 dark:bg-zinc-900/50 outline-none focus:ring-2 focus:ring-indigo-500/20"
                   value={deptForm.branchId}
@@ -513,7 +576,7 @@ export default function HRPage() {
                 >
                   <option value="">Select Branch</option>
                   {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
+                </Select>
               </div>
               <div className="pt-6 flex justify-end gap-3 border-t border-zinc-200/50 dark:border-zinc-800/50">
                 <Button type="button" variant="ghost" className="rounded-2xl h-12 font-bold" onClick={() => setDeptModalOpen(false)}>

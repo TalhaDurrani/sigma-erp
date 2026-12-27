@@ -1,6 +1,6 @@
-import { masterPrisma } from "@/lib/prisma/master";
 import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
+import { getCachedOrganizationById } from "@/lib/master-data";
 
 // Helper function to get admin user info
 async function getAdminUser(orgId: string, orgDbUrl: string) {
@@ -33,9 +33,7 @@ export async function GET(
     const { id } = await params;
 
     // Get organization to find tenant DB URL
-    const org = await masterPrisma.organization.findUnique({
-      where: { id },
-    });
+    const org = await getCachedOrganizationById(id);
 
     if (!org) {
       return Response.json({ error: "Organization not found" }, { status: 404 });
@@ -84,9 +82,7 @@ export async function PATCH(
     }
 
     // Get organization to find tenant DB URL
-    const org = await masterPrisma.organization.findUnique({
-      where: { id },
-    });
+    const org = await getCachedOrganizationById(id);
 
     if (!org) {
       return Response.json({ error: "Organization not found" }, { status: 404 });

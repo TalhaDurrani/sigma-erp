@@ -8,20 +8,20 @@ datasource db {
 }
 
 model Organization {
-  id            String        @id @default(uuid())
-  name          String
-  subdomain     String        @unique
-  dbUrl         String
-  activeModules Json          @default("[]")
-  maxBranches   Int           @default(1)
-  status        OrgStatus     @default(ACTIVE)
+  id              String          @id @default(uuid())
+  name            String
+  subdomain       String          @unique
+  dbUrl           String
+  activeModules   Json            @default("[]")
+  maxBranches     Int             @default(1)
+  status          OrgStatus       @default(ACTIVE)
   provisionStatus ProvisionStatus @default(READY)
   provisionError  String?
-  archivedAt    DateTime?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  archivedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
-  subscription  Subscription?
+  subscription Subscription?
 }
 
 enum OrgStatus {
@@ -39,14 +39,14 @@ enum ProvisionStatus {
 }
 
 model Subscription {
-  id             String    @id @default(uuid())
-  organizationId String    @unique
+  id             String       @id @default(uuid())
+  organizationId String       @unique
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   plan           String
-  status         SubStatus @default(ACTIVE)
+  status         SubStatus    @default(ACTIVE)
   expiresAt      DateTime
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 enum SubStatus {

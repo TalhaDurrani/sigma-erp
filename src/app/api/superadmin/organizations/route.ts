@@ -3,6 +3,10 @@ import { masterPrisma } from "@/lib/prisma/master";
 import { normalizeModules } from "@/lib/modules";
 import { buildTenantDatabaseUrl, provisionTenant } from "@/lib/tenant-provisioning";
 import {
+  getCachedOrganizations,
+  invalidateMasterOrganizationCache,
+} from "@/lib/master-data";
+import {
   isStrongEnoughPassword,
   normalizeEmail,
   normalizePositiveInteger,
@@ -19,14 +23,7 @@ export async function GET(request: Request) {
   const search = searchParams.get("search") ?? "";
   const statusFilter = status && ORG_STATUSES.has(status) ? (status as OrgStatus) : undefined;
 
-  const orgs = await masterPrisma.organization.findMany({
-    where: {
-      ...(statusFilter ? { status: statusFilter } : {}),
-      ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
-    },
-    include: { subscription: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const orgs = await getCachedOrganizations(statusFilter ?? null, search.trim());
   return Response.json(orgs);
 }
 
@@ -113,6 +110,7 @@ export async function POST(request: Request) {
       include: { subscription: true },
     });
 
+    invalidateMasterOrganizationCache();
     return Response.json(readyOrg, { status: 201 });
   } catch (err) {
     console.error(err);
@@ -127,6 +125,7 @@ export async function POST(request: Request) {
           },
         })
         .catch(console.error);
+      invalidateMasterOrganizationCache();
     }
     return Response.json({ error: "Server error" }, { status: 500 });
   }

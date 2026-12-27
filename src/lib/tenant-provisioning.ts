@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { Client } from "pg";
-import { createTenantClient } from "@/lib/prisma/tenant";
+import { createDedicatedTenantClient } from "@/lib/prisma/tenant";
 
 type ProvisionTenantInput = {
   organizationId: string;
@@ -37,7 +37,7 @@ export async function provisionTenant(input: ProvisionTenantInput) {
   await ensureTenantDatabase(input.dbUrl);
   await ensureTenantSchema(input.dbUrl);
 
-  const tenantPrisma = createTenantClient(input.dbUrl);
+  const tenantPrisma = createDedicatedTenantClient(input.dbUrl);
   try {
     const passwordHash = await bcrypt.hash(input.adminPassword, 10);
 
@@ -56,10 +56,16 @@ export async function provisionTenant(input: ProvisionTenantInput) {
         },
       });
 
+      const company = await tx.company.upsert({
+        where: { organizationId_code: { organizationId: organization.id, code: "DEFAULT" } },
+        update: {},
+        create: { organizationId: organization.id, code: "DEFAULT", name: input.organizationName, functionalCurrency: input.currency ?? "USD", reportingCurrency: input.currency ?? "USD", isDefault: true,
+          books: { create: { organizationId: organization.id, code: "IFRS", name: "Primary IFRS book", basis: "IFRS", isPrimary: true } } },
+      });
       const branch = await tx.branch.upsert({
         where: {
-          organizationId_name: {
-            organizationId: organization.id,
+          companyId_name: {
+            companyId: company.id,
             name: "Head Office",
           },
         },
@@ -70,6 +76,7 @@ export async function provisionTenant(input: ProvisionTenantInput) {
         },
         create: {
           organizationId: organization.id,
+          companyId: company.id,
           name: "Head Office",
           isHeadOffice: true,
           status: "ACTIVE",
@@ -101,7 +108,7 @@ export async function provisionTenant(input: ProvisionTenantInput) {
             },
           });
 
-      await tx.user.upsert({
+      const admin = await tx.user.upsert({
         where: {
           organizationId_email: {
             organizationId: organization.id,
@@ -126,6 +133,7 @@ export async function provisionTenant(input: ProvisionTenantInput) {
           status: "ACTIVE",
         },
       });
+      await tx.companyMembership.upsert({ where: { companyId_userId: { companyId: company.id, userId: admin.id } }, update: { isActive: true }, create: { organizationId: organization.id, companyId: company.id, userId: admin.id } });
     });
   } finally {
     await tenantPrisma.$disconnect();
@@ -157,45 +165,96 @@ async function ensureTenantSchema(dbUrl: string) {
   const client = new Client({ connectionString: dbUrl });
   await client.connect();
   try {
-    const existing = await client.query<{ exists: boolean }>(
-      "SELECT to_regclass('public.\"Organization\"') IS NOT NULL AS exists"
-    );
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS "_SigmaMigration" (
+        "name" TEXT PRIMARY KEY,
+        "appliedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
 
-    if (!existing.rows[0]?.exists) {
-      const migrations = await readdir(TENANT_MIGRATIONS_DIR, { withFileTypes: true });
-      const migrationDirs = migrations
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name)
-        .sort();
+    const migrations = await readdir(TENANT_MIGRATIONS_DIR, { withFileTypes: true });
+    const migrationDirs = migrations
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
 
-      for (const migrationDir of migrationDirs) {
-        const migrationSql = await readFile(
-          path.join(TENANT_MIGRATIONS_DIR, migrationDir, "migration.sql"),
-          "utf8"
-        );
-        await client.query(migrationSql);
+    for (const migrationDir of migrationDirs) {
+      const applied = await client.query<{ exists: boolean }>(
+        'SELECT EXISTS (SELECT 1 FROM "_SigmaMigration" WHERE "name" = $1) AS exists',
+        [migrationDir]
+      );
+      if (applied.rows[0]?.exists) continue;
+
+      if (await canBaselineExistingMigration(client, migrationDir)) {
+        await recordMigration(client, migrationDir);
+        continue;
       }
-      return;
-    }
 
-    const hasBranchStatus = await client.query<{ exists: boolean }>(
-      "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Branch' AND column_name = 'status')"
-    );
-
-    if (!hasBranchStatus.rows[0]?.exists) {
       const migrationSql = await readFile(
-        path.join(
-          TENANT_MIGRATIONS_DIR,
-          "20260502000100_branch_archive_and_user_status",
-          "migration.sql"
-        ),
+        path.join(TENANT_MIGRATIONS_DIR, migrationDir, "migration.sql"),
         "utf8"
       );
-      await client.query(migrationSql);
+
+      await client.query("BEGIN");
+      try {
+        await client.query(migrationSql);
+        await recordMigration(client, migrationDir);
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
     }
   } finally {
     await client.end();
   }
+}
+
+async function canBaselineExistingMigration(client: Client, migrationName: string) {
+  if (migrationName === "20260501181204_init") {
+    return await tableExists(client, "Organization");
+  }
+
+  if (migrationName === "20260502000100_branch_archive_and_user_status") {
+    return await columnExists(client, "Branch", "status");
+  }
+
+  if (migrationName === "20260831000100_expand_tenant_erp_schema") {
+    return await tableExists(client, "SalaryHistory");
+  }
+
+  if (migrationName === "20260907000100_accounting_expenses_core") {
+    return await tableExists(client, "AccountingSettings");
+  }
+
+  return false;
+}
+
+async function tableExists(client: Client, tableName: string) {
+  const result = await client.query<{ exists: boolean }>(
+    "SELECT to_regclass($1) IS NOT NULL AS exists",
+    [`public.${quoteIdentifier(tableName)}`]
+  );
+  return result.rows[0]?.exists === true;
+}
+
+async function columnExists(client: Client, tableName: string, columnName: string) {
+  const result = await client.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
+    ) AS exists`,
+    [tableName, columnName]
+  );
+  return result.rows[0]?.exists === true;
+}
+
+async function recordMigration(client: Client, migrationName: string) {
+  await client.query(
+    'INSERT INTO "_SigmaMigration" ("name") VALUES ($1) ON CONFLICT ("name") DO NOTHING',
+    [migrationName]
+  );
 }
 
 function tenantDatabaseName(subdomain: string) {

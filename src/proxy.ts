@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyTenantToken, TENANT_COOKIE_NAME } from "@/lib/auth/tenant-session";
 import { verifySessionToken, COOKIE_NAME as SUPERADMIN_COOKIE } from "@/lib/auth/session";
-import { getRequiredPermissionsForRoute } from "@/lib/permissions";
+import { getRequiredPermissionsForRoute, hasPermission } from "@/lib/permissions";
 
 const SUPERADMIN_PATHS = ["/superadmin", "/api/superadmin"];
 const TENANT_PUBLIC_PATHS = ["/login", "/api/auth/login", "/tenant/login"];
@@ -53,21 +53,8 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const orgResponse = await fetch(`${request.nextUrl.origin}/api/internal/organization?subdomain=${subdomain}`, {
-    headers: { 'x-internal-secret': process.env.INTERNAL_API_SECRET || 'dev-secret' }
-  });
-
-  if (!orgResponse.ok) {
-    if (orgResponse.status === 404) return new NextResponse("Organization not found", { status: 404 });
-    return new NextResponse("Error fetching organization", { status: orgResponse.status });
-  }
-
-  const org = await orgResponse.json();
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-organization-id", org.id);
   requestHeaders.set("x-subdomain", subdomain);
-  requestHeaders.set("x-active-modules", JSON.stringify(org.activeModules));
-  requestHeaders.set("x-max-branches", org.maxBranches.toString());
 
   if (TENANT_PUBLIC_PATHS.some((path) => pathname.startsWith(path))) {
     return NextResponse.next({ request: { headers: requestHeaders } });
@@ -77,9 +64,10 @@ export default async function proxy(request: NextRequest) {
   if (!token) return NextResponse.redirect(new URL("/login", request.url));
 
   const session = await verifyTenantToken(token);
-  if (!session || session.organizationId !== org.id) {
+  if (!session) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
+  requestHeaders.set("x-organization-id", session.organizationId);
 
   // ─── ROBUST SCREEN ACCESS CHECK (NEW) ─────────────────────────────────
   const requiredPerms = getRequiredPermissionsForRoute(pathname);
@@ -89,7 +77,9 @@ export default async function proxy(request: NextRequest) {
       const userPermissions = session.permissions || {};
       
       // User must have all required permissions for this screen
-      const hasAccess = requiredPerms.every(perm => userPermissions[perm] === true);
+      const hasAccess = requiredPerms.every((permission) =>
+        hasPermission(userPermissions, permission)
+      );
       
       if (!hasAccess) {
         if (pathname.startsWith("/api/")) {

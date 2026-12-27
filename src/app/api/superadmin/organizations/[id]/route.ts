@@ -1,4 +1,8 @@
 import { masterPrisma } from "@/lib/prisma/master";
+import {
+  getCachedOrganizationById,
+  invalidateMasterOrganizationCache,
+} from "@/lib/master-data";
 import { OrgStatus } from "../../../../../../prisma/generated/master";
 import { normalizeModules } from "@/lib/modules";
 import { normalizePositiveInteger } from "@/lib/validation";
@@ -10,10 +14,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const org = await masterPrisma.organization.findUnique({
-    where: { id },
-    include: { subscription: true },
-  });
+  const org = await getCachedOrganizationById(id);
   if (!org) return Response.json({ error: "Not found" }, { status: 404 });
   return Response.json(org);
 }
@@ -65,6 +66,7 @@ export async function PATCH(
       },
       include: { subscription: true },
     });
+    invalidateMasterOrganizationCache();
     return Response.json(org);
   } catch (err) {
     console.error(err);
@@ -83,6 +85,7 @@ export async function DELETE(
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date() },
     });
+    invalidateMasterOrganizationCache();
     return Response.json(org);
   } catch (err) {
     console.error(err);

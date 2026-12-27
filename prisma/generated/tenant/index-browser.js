@@ -120,8 +120,136 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.SettlementTermScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  schedule: 'schedule',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SettlementOperationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  kind: 'kind',
+  side: 'side',
+  partyRef: 'partyRef',
+  partyName: 'partyName',
+  currency: 'currency',
+  date: 'date',
+  reference: 'reference',
+  openingKey: 'openingKey',
+  amount: 'amount',
+  payload: 'payload',
+  requestKey: 'requestKey',
+  requestFingerprint: 'requestFingerprint',
+  previewFingerprint: 'previewFingerprint',
+  result: 'result',
+  status: 'status',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  postedById: 'postedById',
+  reversedById: 'reversedById',
+  reversedOn: 'reversedOn',
+  reversalReason: 'reversalReason',
+  createdAt: 'createdAt',
+  postedAt: 'postedAt'
+};
+
+exports.Prisma.SettlementOpenItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  operationId: 'operationId',
+  isCredit: 'isCredit',
+  amount: 'amount'
+};
+
+exports.Prisma.SettlementInstallmentScalarFieldEnum = {
+  id: 'id',
+  openItemId: 'openItemId',
+  number: 'number',
+  dueDate: 'dueDate',
+  amount: 'amount'
+};
+
+exports.Prisma.SettlementInstallmentBookScalarFieldEnum = {
+  installmentId: 'installmentId',
+  bookId: 'bookId',
+  accountId: 'accountId',
+  carrying: 'carrying'
+};
+
+exports.Prisma.SettlementAllocationScalarFieldEnum = {
+  id: 'id',
+  operationId: 'operationId',
+  installmentId: 'installmentId',
+  amount: 'amount'
+};
+
+exports.Prisma.SettlementAllocationBookScalarFieldEnum = {
+  allocationId: 'allocationId',
+  bookId: 'bookId',
+  carrying: 'carrying'
+};
+
+exports.Prisma.SettlementLedgerLinkScalarFieldEnum = {
+  operationId: 'operationId',
+  bookId: 'bookId',
+  entryId: 'entryId',
+  reversal: 'reversal'
+};
+
+exports.Prisma.CompanyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  countryCode: 'countryCode',
+  functionalCurrency: 'functionalCurrency',
+  reportingCurrency: 'reportingCurrency',
+  locale: 'locale',
+  timezone: 'timezone',
+  fiscalYearStartMonth: 'fiscalYearStartMonth',
+  fiscalYearStartDay: 'fiscalYearStartDay',
+  primaryBasis: 'primaryBasis',
+  status: 'status',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CompanyMembershipScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  userId: 'userId',
+  permissions: 'permissions',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AccountingBookScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  basis: 'basis',
+  isPrimary: 'isPrimary',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.BranchScalarFieldEnum = {
   id: 'id',
+  companyId: 'companyId',
   organizationId: 'organizationId',
   name: 'name',
   location: 'location',
@@ -163,6 +291,7 @@ exports.Prisma.UserScalarFieldEnum = {
   status: 'status',
   lastLoginAt: 'lastLoginAt',
   roleId: 'roleId',
+  customPermissions: 'customPermissions',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -233,6 +362,262 @@ exports.Prisma.DepartmentMoveHistoryScalarFieldEnum = {
   changedAt: 'changedAt'
 };
 
+exports.Prisma.SalaryHistoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  previousSalary: 'previousSalary',
+  newSalary: 'newSalary',
+  reason: 'reason',
+  effectiveDate: 'effectiveDate',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.OnboardingChecklistScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OnboardingChecklistItemScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  checklistId: 'checklistId',
+  title: 'title',
+  description: 'description',
+  isCompleted: 'isCompleted',
+  completedAt: 'completedAt',
+  dueDate: 'dueDate',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PerformanceReviewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  reviewedById: 'reviewedById',
+  period: 'period',
+  rating: 'rating',
+  feedback: 'feedback',
+  status: 'status',
+  reviewDate: 'reviewDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PerformanceGoalScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  reviewId: 'reviewId',
+  title: 'title',
+  description: 'description',
+  targetDate: 'targetDate',
+  status: 'status',
+  achievedAt: 'achievedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeNoteScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  authorId: 'authorId',
+  content: 'content',
+  isPrivate: 'isPrivate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeavePolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  leaveType: 'leaveType',
+  daysPerYear: 'daysPerYear',
+  carryForwardMax: 'carryForwardMax',
+  accrualType: 'accrualType',
+  isPaid: 'isPaid',
+  applicableTo: 'applicableTo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveBalanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  policyId: 'policyId',
+  year: 'year',
+  allocated: 'allocated',
+  used: 'used',
+  carryForward: 'carryForward',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  type: 'type',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  isHalfDay: 'isHalfDay',
+  halfDayPeriod: 'halfDayPeriod',
+  totalDays: 'totalDays',
+  workDates: 'workDates',
+  status: 'status',
+  reason: 'reason',
+  rejectionNote: 'rejectionNote',
+  approvedById: 'approvedById',
+  workflowId: 'workflowId',
+  currentStep: 'currentStep',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveWorkflowScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  departmentId: 'departmentId',
+  approverIds: 'approverIds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HolidayScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  date: 'date',
+  isRecurring: 'isRecurring',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HrWorkScheduleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  effectiveFrom: 'effectiveFrom',
+  weekdays: 'weekdays',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.HrLeaveAccrualPolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  leaveType: 'leaveType',
+  effectiveYear: 'effectiveYear',
+  frequency: 'frequency',
+  annualDays: 'annualDays',
+  carryForwardMax: 'carryForwardMax',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.HrLeaveAccrualGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  leaveType: 'leaveType',
+  periodStart: 'periodStart',
+  policyId: 'policyId',
+  balanceId: 'balanceId',
+  days: 'days',
+  carryForward: 'carryForward',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ShiftScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  workingDays: 'workingDays',
+  graceMinutes: 'graceMinutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShiftAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  shiftId: 'shiftId',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AttendanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  date: 'date',
+  checkIn: 'checkIn',
+  checkOut: 'checkOut',
+  hoursWorked: 'hoursWorked',
+  source: 'source',
+  isLate: 'isLate',
+  isEarlyOut: 'isEarlyOut',
+  notes: 'notes',
+  locationLat: 'locationLat',
+  locationLng: 'locationLng',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AttendancePolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  lateThresholdMins: 'lateThresholdMins',
+  earlyOutThresholdMins: 'earlyOutThresholdMins',
+  overtimeThresholdMins: 'overtimeThresholdMins',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OvertimeRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  date: 'date',
+  hours: 'hours',
+  reason: 'reason',
+  status: 'status',
+  approvedById: 'approvedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.AssetTypeScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -252,6 +637,9 @@ exports.Prisma.AssetScalarFieldEnum = {
   category: 'category',
   status: 'status',
   serial: 'serial',
+  barcode: 'barcode',
+  qrCode: 'qrCode',
+  location: 'location',
   purchaseDate: 'purchaseDate',
   vendor: 'vendor',
   warrantyExpiry: 'warrantyExpiry',
@@ -260,6 +648,9 @@ exports.Prisma.AssetScalarFieldEnum = {
   totalValue: 'totalValue',
   currentValue: 'currentValue',
   purchaseCost: 'purchaseCost',
+  depreciationMethod: 'depreciationMethod',
+  usefulLifeMonths: 'usefulLifeMonths',
+  salvageValue: 'salvageValue',
   image: 'image',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -282,15 +673,26 @@ exports.Prisma.AssetAssignmentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.AuditLogScalarFieldEnum = {
+exports.Prisma.AssetTransferScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fromBranchId: 'fromBranchId',
+  toBranchId: 'toBranchId',
+  assetId: 'assetId',
+  transferDate: 'transferDate',
+  reason: 'reason',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DepreciationEntryScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   branchId: 'branchId',
-  actorUserId: 'actorUserId',
-  action: 'action',
-  entityType: 'entityType',
-  entityId: 'entityId',
-  payload: 'payload',
+  assetId: 'assetId',
+  period: 'period',
+  amount: 'amount',
+  bookValue: 'bookValue',
   createdAt: 'createdAt'
 };
 
@@ -324,12 +726,17 @@ exports.Prisma.AssetDocumentScalarFieldEnum = {
 
 exports.Prisma.AccountScalarFieldEnum = {
   id: 'id',
+  companyId: 'companyId',
   organizationId: 'organizationId',
   branchId: 'branchId',
+  parentId: 'parentId',
   name: 'name',
   code: 'code',
   type: 'type',
   balance: 'balance',
+  openingBalance: 'openingBalance',
+  notes: 'notes',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -339,7 +746,11 @@ exports.Prisma.ExpenseCategoryScalarFieldEnum = {
   organizationId: 'organizationId',
   branchId: 'branchId',
   name: 'name',
+  code: 'code',
   debitAccountId: 'debitAccountId',
+  defaultTaxId: 'defaultTaxId',
+  isReimbursable: 'isReimbursable',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -353,8 +764,13 @@ exports.Prisma.ExpenseScalarFieldEnum = {
   description: 'description',
   category: 'category',
   categoryId: 'categoryId',
+  reportId: 'reportId',
+  expenseDate: 'expenseDate',
+  merchant: 'merchant',
+  subtotal: 'subtotal',
   amount: 'amount',
   currency: 'currency',
+  exchangeRate: 'exchangeRate',
   receiptUrl: 'receiptUrl',
   status: 'status',
   rejectionNote: 'rejectionNote',
@@ -368,6 +784,10 @@ exports.Prisma.ExpenseScalarFieldEnum = {
   approvedById: 'approvedById',
   rejectedById: 'rejectedById',
   paidById: 'paidById',
+  taxRateId: 'taxRateId',
+  taxAmount: 'taxAmount',
+  isRecurring: 'isRecurring',
+  recurringInterval: 'recurringInterval',
   submittedAt: 'submittedAt',
   approvedAt: 'approvedAt',
   paidAt: 'paidAt',
@@ -376,6 +796,26 @@ exports.Prisma.ExpenseScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
+};
+
+exports.Prisma.ExpenseReportScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  title: 'title',
+  employeeUserId: 'employeeUserId',
+  responsibleId: 'responsibleId',
+  status: 'status',
+  currency: 'currency',
+  totalAmount: 'totalAmount',
+  rejectionNote: 'rejectionNote',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  postedAt: 'postedAt',
+  paidAt: 'paidAt',
+  journalEntryId: 'journalEntryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.ExpenseCommentScalarFieldEnum = {
@@ -401,25 +841,111 @@ exports.Prisma.ExpenseResponsibilityHistoryScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
-exports.Prisma.LeaveRequestScalarFieldEnum = {
+exports.Prisma.BudgetScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   branchId: 'branchId',
-  employeeId: 'employeeId',
-  type: 'type',
-  startDate: 'startDate',
-  endDate: 'endDate',
+  name: 'name',
+  fiscalYear: 'fiscalYear',
   status: 'status',
-  reason: 'reason',
-  approvedById: 'approvedById',
+  totalAmount: 'totalAmount',
+  currency: 'currency',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BudgetLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  budgetId: 'budgetId',
+  accountId: 'accountId',
+  departmentId: 'departmentId',
+  plannedAmount: 'plannedAmount',
+  actualAmount: 'actualAmount',
+  period: 'period',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TaxRateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  rate: 'rate',
+  taxType: 'taxType',
+  isDefault: 'isDefault',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ExchangeRateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  fromCurrency: 'fromCurrency',
+  toCurrency: 'toCurrency',
+  rate: 'rate',
+  effectiveDate: 'effectiveDate',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.BankAccountScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  accountId: 'accountId',
+  bankName: 'bankName',
+  accountNumber: 'accountNumber',
+  accountHolder: 'accountHolder',
+  currency: 'currency',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BankStatementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  bankAccountId: 'bankAccountId',
+  date: 'date',
+  description: 'description',
+  amount: 'amount',
+  type: 'type',
+  reference: 'reference',
+  isReconciled: 'isReconciled',
+  reconciliationId: 'reconciliationId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.BankReconciliationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  statementDate: 'statementDate',
+  closingBalance: 'closingBalance',
+  status: 'status',
+  notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
 exports.Prisma.JournalEntryScalarFieldEnum = {
   id: 'id',
+  companyId: 'companyId',
+  bookId: 'bookId',
   organizationId: 'organizationId',
   branchId: 'branchId',
+  journalId: 'journalId',
+  entryNumber: 'entryNumber',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  idempotencyKey: 'idempotencyKey',
+  requestFingerprint: 'requestFingerprint',
   date: 'date',
   reference: 'reference',
   description: 'description',
@@ -427,6 +953,7 @@ exports.Prisma.JournalEntryScalarFieldEnum = {
   createdById: 'createdById',
   updatedById: 'updatedById',
   postedAt: 'postedAt',
+  reversedEntryId: 'reversedEntryId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -439,22 +966,1134 @@ exports.Prisma.JournalItemScalarFieldEnum = {
   accountId: 'accountId',
   debit: 'debit',
   credit: 'credit',
+  amountCurrency: 'amountCurrency',
+  exchangeRate: 'exchangeRate',
   label: 'label',
   currency: 'currency',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.AttendanceScalarFieldEnum = {
+exports.Prisma.AccountingSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  baseCurrency: 'baseCurrency',
+  countryCode: 'countryCode',
+  localizationPack: 'localizationPack',
+  localizationVersion: 'localizationVersion',
+  fiscalYearStartMonth: 'fiscalYearStartMonth',
+  fiscalYearStartDay: 'fiscalYearStartDay',
+  lockDate: 'lockDate',
+  requireJournalApproval: 'requireJournalApproval',
+  roundingAccountId: 'roundingAccountId',
+  defaultReceivableId: 'defaultReceivableId',
+  defaultPayableId: 'defaultPayableId',
+  employeePayableId: 'employeePayableId',
+  exchangeGainAccountId: 'exchangeGainAccountId',
+  exchangeLossAccountId: 'exchangeLossAccountId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AccountingJournalScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  code: 'code',
+  type: 'type',
+  currency: 'currency',
+  defaultDebitAccountId: 'defaultDebitAccountId',
+  defaultCreditAccountId: 'defaultCreditAccountId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AccountingPaymentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  paymentNumber: 'paymentNumber',
+  type: 'type',
+  status: 'status',
+  amount: 'amount',
+  currency: 'currency',
+  paymentDate: 'paymentDate',
+  memo: 'memo',
+  journalId: 'journalId',
+  accountId: 'accountId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  journalEntryId: 'journalEntryId',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DocumentSequenceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  prefix: 'prefix',
+  nextNumber: 'nextNumber',
+  padding: 'padding',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FiscalPeriodScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  organizationId: 'organizationId',
+  name: 'name',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  status: 'status',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.JournalDraftScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  branchId: 'branchId',
+  kind: 'kind',
+  originJobId: 'originJobId',
+  sourceTemplateId: 'sourceTemplateId',
+  requestKey: 'requestKey',
+  preparationFingerprint: 'preparationFingerprint',
+  status: 'status',
+  payload: 'payload',
+  fingerprint: 'fingerprint',
+  preparedById: 'preparedById',
+  approvedById: 'approvedById',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  postedEntryId: 'postedEntryId',
+  rejectionReason: 'rejectionReason',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinanceJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  branchId: 'branchId',
+  kind: 'kind',
+  deduplicationKey: 'deduplicationKey',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  availableAt: 'availableAt',
+  leasedUntil: 'leasedUntil',
+  leaseToken: 'leaseToken',
+  lastError: 'lastError',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinanceJobAttemptScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  attempt: 'attempt',
+  leaseToken: 'leaseToken',
+  status: 'status',
+  error: 'error',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt'
+};
+
+exports.Prisma.AccountingSourceEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  eventType: 'eventType',
+  eventVersion: 'eventVersion',
+  requestKey: 'requestKey',
+  fingerprint: 'fingerprint',
+  result: 'result',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.BookAccountMappingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  eventType: 'eventType',
+  sourceAccountId: 'sourceAccountId',
+  targetAccountId: 'targetAccountId',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.RecurringJournalTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  branchId: 'branchId',
+  name: 'name',
+  requestKey: 'requestKey',
+  fingerprint: 'fingerprint',
+  payload: 'payload',
+  frequency: 'frequency',
+  startDate: 'startDate',
+  nextDate: 'nextDate',
+  endDate: 'endDate',
+  isActive: 'isActive',
+  preparedById: 'preparedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PayrollComponentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  type: 'type',
+  calculationType: 'calculationType',
+  value: 'value',
+  isActive: 'isActive',
+  taxable: 'taxable',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeePayrollConfigScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   branchId: 'branchId',
   employeeId: 'employeeId',
-  date: 'date',
-  checkIn: 'checkIn',
-  checkOut: 'checkOut',
+  bankAccountName: 'bankAccountName',
+  bankAccountNumber: 'bankAccountNumber',
+  bankName: 'bankName',
+  taxIdentifier: 'taxIdentifier',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayrollRunScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  departmentId: 'departmentId',
+  period: 'period',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  status: 'status',
+  totalGross: 'totalGross',
+  totalDeductions: 'totalDeductions',
+  totalNet: 'totalNet',
+  createdById: 'createdById',
+  processedAt: 'processedAt',
+  paidAt: 'paidAt',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayslipScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  payrollRunId: 'payrollRunId',
+  employeeId: 'employeeId',
+  grossSalary: 'grossSalary',
+  totalDeductions: 'totalDeductions',
+  netSalary: 'netSalary',
+  paidAt: 'paidAt',
+  pdfUrl: 'pdfUrl',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayslipLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  payslipId: 'payslipId',
+  componentId: 'componentId',
+  label: 'label',
+  type: 'type',
+  amount: 'amount',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.LoanScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  employeeId: 'employeeId',
+  amount: 'amount',
+  remainingAmount: 'remainingAmount',
+  installments: 'installments',
+  monthlyInstallment: 'monthlyInstallment',
+  startDate: 'startDate',
+  status: 'status',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LoanRepaymentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  loanId: 'loanId',
+  amount: 'amount',
+  period: 'period',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.RecruitmentStageScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  isFinal: 'isFinal',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.RecruitmentJobScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  title: 'title',
+  description: 'description',
+  requirements: 'requirements',
+  departmentId: 'departmentId',
+  vacancies: 'vacancies',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  closingDate: 'closingDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RecruitmentApplicationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  jobId: 'jobId',
+  stageId: 'stageId',
+  applicantName: 'applicantName',
+  applicantEmail: 'applicantEmail',
+  applicantPhone: 'applicantPhone',
+  resumeUrl: 'resumeUrl',
+  coverLetterUrl: 'coverLetterUrl',
+  status: 'status',
+  rating: 'rating',
+  notes: 'notes',
+  expectedSalary: 'expectedSalary',
+  hiredEmployeeId: 'hiredEmployeeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RecruitmentInterviewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  applicationId: 'applicationId',
+  interviewerId: 'interviewerId',
+  scheduledAt: 'scheduledAt',
+  type: 'type',
+  location: 'location',
+  meetingLink: 'meetingLink',
+  feedback: 'feedback',
+  rating: 'rating',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProductCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  parentId: 'parentId',
+  name: 'name',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProductScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  categoryId: 'categoryId',
+  name: 'name',
+  sku: 'sku',
+  barcode: 'barcode',
+  description: 'description',
+  type: 'type',
+  unitOfMeasure: 'unitOfMeasure',
+  costPrice: 'costPrice',
+  salePrice: 'salePrice',
+  minStockLevel: 'minStockLevel',
+  maxStockLevel: 'maxStockLevel',
+  reorderPoint: 'reorderPoint',
+  isActive: 'isActive',
+  imageUrl: 'imageUrl',
+  weight: 'weight',
+  taxRateId: 'taxRateId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WarehouseScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  address: 'address',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WarehouseLocationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  warehouseId: 'warehouseId',
+  name: 'name',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StockMoveScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  productId: 'productId',
+  fromWarehouseId: 'fromWarehouseId',
+  toWarehouseId: 'toWarehouseId',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  type: 'type',
+  reference: 'reference',
+  referenceId: 'referenceId',
+  movedAt: 'movedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.StockValuationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  productId: 'productId',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  totalValue: 'totalValue',
+  valuedAt: 'valuedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.InventoryAdjustmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  warehouseId: 'warehouseId',
+  reason: 'reason',
+  status: 'status',
+  adjustedAt: 'adjustedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InventoryAdjustmentLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  adjustmentId: 'adjustmentId',
+  productId: 'productId',
+  expectedQty: 'expectedQty',
+  actualQty: 'actualQty',
+  difference: 'difference',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VendorScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  address: 'address',
+  taxId: 'taxId',
+  currency: 'currency',
+  paymentTerms: 'paymentTerms',
+  isActive: 'isActive',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VendorPriceListScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  vendorId: 'vendorId',
+  productId: 'productId',
+  unitPrice: 'unitPrice',
+  minQty: 'minQty',
+  currency: 'currency',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PurchaseOrderScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  vendorId: 'vendorId',
+  reference: 'reference',
+  status: 'status',
+  currency: 'currency',
+  totalAmount: 'totalAmount',
+  taxAmount: 'taxAmount',
+  discountAmount: 'discountAmount',
+  notes: 'notes',
+  expectedDate: 'expectedDate',
+  approvedAt: 'approvedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PurchaseOrderLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  purchaseOrderId: 'purchaseOrderId',
+  productId: 'productId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  discount: 'discount',
+  taxRateId: 'taxRateId',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  receivedQty: 'receivedQty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GoodsReceiptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  purchaseOrderId: 'purchaseOrderId',
+  reference: 'reference',
+  receivedAt: 'receivedAt',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.GoodsReceiptLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  receiptId: 'receiptId',
+  productId: 'productId',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CustomerScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  address: 'address',
+  taxId: 'taxId',
+  currency: 'currency',
+  paymentTerms: 'paymentTerms',
+  creditLimit: 'creditLimit',
+  isActive: 'isActive',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SalesOrderScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  customerId: 'customerId',
+  reference: 'reference',
+  status: 'status',
+  currency: 'currency',
+  totalAmount: 'totalAmount',
+  taxAmount: 'taxAmount',
+  discountAmount: 'discountAmount',
+  notes: 'notes',
+  expectedDate: 'expectedDate',
+  confirmedAt: 'confirmedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SalesOrderLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  salesOrderId: 'salesOrderId',
+  productId: 'productId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  discount: 'discount',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  deliveredQty: 'deliveredQty',
+  invoicedQty: 'invoicedQty',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InvoiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  customerId: 'customerId',
+  salesOrderId: 'salesOrderId',
+  invoiceNumber: 'invoiceNumber',
+  type: 'type',
+  status: 'status',
+  currency: 'currency',
+  subtotal: 'subtotal',
+  taxAmount: 'taxAmount',
+  discountAmount: 'discountAmount',
+  totalAmount: 'totalAmount',
+  paidAmount: 'paidAmount',
+  dueDate: 'dueDate',
+  issuedAt: 'issuedAt',
+  paidAt: 'paidAt',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InvoiceLineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  invoiceId: 'invoiceId',
+  productId: 'productId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  discount: 'discount',
+  taxRateId: 'taxRateId',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CrmPipelineScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CrmStageScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  pipelineId: 'pipelineId',
+  name: 'name',
+  probability: 'probability',
+  sortOrder: 'sortOrder',
+  isFinal: 'isFinal',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CrmLeadScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  pipelineId: 'pipelineId',
+  stageId: 'stageId',
+  customerId: 'customerId',
+  assignedToId: 'assignedToId',
+  title: 'title',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  company: 'company',
+  expectedRevenue: 'expectedRevenue',
+  probability: 'probability',
+  status: 'status',
+  source: 'source',
+  priority: 'priority',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CrmActivityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  leadId: 'leadId',
+  assignedToId: 'assignedToId',
+  type: 'type',
+  subject: 'subject',
+  notes: 'notes',
+  dueDate: 'dueDate',
+  completedAt: 'completedAt',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  managerId: 'managerId',
+  name: 'name',
+  description: 'description',
+  status: 'status',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  budget: 'budget',
+  currency: 'currency',
+  progress: 'progress',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectMilestoneScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  projectId: 'projectId',
+  name: 'name',
+  dueDate: 'dueDate',
+  isCompleted: 'isCompleted',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectTaskScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  projectId: 'projectId',
+  milestoneId: 'milestoneId',
+  parentId: 'parentId',
+  assigneeId: 'assigneeId',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  priority: 'priority',
+  estimatedHours: 'estimatedHours',
+  loggedHours: 'loggedHours',
+  dueDate: 'dueDate',
+  completedAt: 'completedAt',
+  sortOrder: 'sortOrder',
+  tags: 'tags',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectTimesheetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  projectId: 'projectId',
+  taskId: 'taskId',
+  employeeId: 'employeeId',
+  userId: 'userId',
+  date: 'date',
+  hours: 'hours',
+  description: 'description',
+  isBillable: 'isBillable',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FleetVehicleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  make: 'make',
+  model: 'model',
+  year: 'year',
+  plateNumber: 'plateNumber',
+  vin: 'vin',
+  color: 'color',
+  status: 'status',
+  mileage: 'mileage',
+  fuelType: 'fuelType',
+  imageUrl: 'imageUrl',
+  purchaseDate: 'purchaseDate',
+  purchaseCost: 'purchaseCost',
+  insuranceExpiry: 'insuranceExpiry',
+  registrationExpiry: 'registrationExpiry',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FleetContractScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  vehicleId: 'vehicleId',
+  employeeId: 'employeeId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  dailyAllowance: 'dailyAllowance',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FleetFuelLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  vehicleId: 'vehicleId',
+  date: 'date',
+  liters: 'liters',
+  costPerLiter: 'costPerLiter',
+  totalCost: 'totalCost',
+  odometer: 'odometer',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FleetServiceLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  vehicleId: 'vehicleId',
+  serviceType: 'serviceType',
+  description: 'description',
+  vendor: 'vendor',
+  cost: 'cost',
+  odometer: 'odometer',
+  servicedAt: 'servicedAt',
+  nextServiceDue: 'nextServiceDue',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  payload: 'payload',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.NotificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  isRead: 'isRead',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.NotificationSettingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  userId: 'userId',
+  eventType: 'eventType',
+  inApp: 'inApp',
+  email: 'email',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OrgSettingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  key: 'key',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InvitationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  email: 'email',
+  roleId: 'roleId',
+  token: 'token',
+  status: 'status',
+  invitedById: 'invitedById',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DocumentTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  name: 'name',
+  type: 'type',
+  content: 'content',
+  variables: 'variables',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomFieldScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  entityType: 'entityType',
+  fieldName: 'fieldName',
+  fieldType: 'fieldType',
+  options: 'options',
+  isRequired: 'isRequired',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomFieldValueScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  fieldId: 'fieldId',
+  entityId: 'entityId',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinanceTaxRuleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  direction: 'direction',
+  timing: 'timing',
+  effectiveFrom: 'effectiveFrom',
+  effectiveThrough: 'effectiveThrough',
+  legs: 'legs',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinanceTaxDocumentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  accountingDate: 'accountingDate',
+  requestKey: 'requestKey',
+  fingerprint: 'fingerprint',
+  payload: 'payload',
+  status: 'status',
+  preparedById: 'preparedById',
+  approvedById: 'approvedById',
+  rejectionReason: 'rejectionReason',
+  postedEntryId: 'postedEntryId',
+  reversalDate: 'reversalDate',
+  reversalReason: 'reversalReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PostedTaxDetailScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  branchId: 'branchId',
+  journalEntryId: 'journalEntryId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  ruleId: 'ruleId',
+  ruleCode: 'ruleCode',
+  legCode: 'legCode',
+  lineNumber: 'lineNumber',
+  direction: 'direction',
+  taxKind: 'taxKind',
+  accountingDate: 'accountingDate',
+  currency: 'currency',
+  functionalCurrency: 'functionalCurrency',
+  exchangeRate: 'exchangeRate',
+  ratePercent: 'ratePercent',
+  recoverablePercent: 'recoverablePercent',
+  taxableBase: 'taxableBase',
+  tax: 'tax',
+  recoverable: 'recoverable',
+  functionalBase: 'functionalBase',
+  functionalTax: 'functionalTax',
+  functionalRecovery: 'functionalRecovery',
+  postedAccountId: 'postedAccountId',
+  postedFunctionalAmount: 'postedFunctionalAmount',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinanceFxRateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  currency: 'currency',
+  functionalCurrency: 'functionalCurrency',
+  kind: 'kind',
+  effectiveDate: 'effectiveDate',
+  revision: 'revision',
+  rate: 'rate',
+  source: 'source',
+  reason: 'reason',
+  requestKey: 'requestKey',
+  requestFingerprint: 'requestFingerprint',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinanceFxPolicyScalarFieldEnum = {
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  realizedGainAccountId: 'realizedGainAccountId',
+  realizedLossAccountId: 'realizedLossAccountId',
+  unrealizedGainAccountId: 'unrealizedGainAccountId',
+  unrealizedLossAccountId: 'unrealizedLossAccountId',
+  assetAdjustmentAccountId: 'assetAdjustmentAccountId',
+  liabilityAdjustmentAccountId: 'liabilityAdjustmentAccountId',
+  monetaryAccountIds: 'monetaryAccountIds',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinanceFxRunScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  bookId: 'bookId',
+  branchId: 'branchId',
+  accountingDate: 'accountingDate',
+  status: 'status',
+  requestKey: 'requestKey',
+  previewFingerprint: 'previewFingerprint',
+  snapshot: 'snapshot',
+  preparedById: 'preparedById',
+  approvedById: 'approvedById',
+  decisionAt: 'decisionAt',
+  decisionReason: 'decisionReason',
+  postedEntryId: 'postedEntryId',
+  reversalEntryId: 'reversalEntryId',
+  reversalDate: 'reversalDate',
+  reversalReason: 'reversalReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PosRegisterScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  name: 'name',
+  currency: 'currency',
+  config: 'config',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PosShiftScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  registerId: 'registerId',
+  cashierId: 'cashierId',
+  status: 'status',
+  openingCash: 'openingCash',
+  expectedCash: 'expectedCash',
+  countedCash: 'countedCash',
+  variance: 'variance',
+  closeNote: 'closeNote',
+  reconcileNote: 'reconcileNote',
+  reconciledById: 'reconciledById',
+  varianceEntryId: 'varianceEntryId',
+  openedAt: 'openedAt',
+  closedAt: 'closedAt',
+  reconciledAt: 'reconciledAt'
+};
+
+exports.Prisma.PosTicketScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  shiftId: 'shiftId',
+  actorUserId: 'actorUserId',
+  requestKey: 'requestKey',
+  fingerprint: 'fingerprint',
+  kind: 'kind',
+  originalId: 'originalId',
+  currency: 'currency',
+  net: 'net',
+  tax: 'tax',
+  total: 'total',
+  cash: 'cash',
+  card: 'card',
+  change: 'change',
+  lines: 'lines',
+  tenders: 'tenders',
+  reason: 'reason',
+  fiscalReference: 'fiscalReference',
+  entryId: 'entryId',
+  salesOrderId: 'salesOrderId',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -476,16 +2115,47 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
-exports.Prisma.NullsOrder = {
-  first: 'first',
-  last: 'last'
-};
-
 exports.Prisma.JsonNullValueFilter = {
   DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+exports.SettlementKind = exports.$Enums.SettlementKind = {
+  OPENING: 'OPENING',
+  PAYMENT: 'PAYMENT',
+  REFUND: 'REFUND',
+  OFFSET: 'OFFSET'
+};
+
+exports.SettlementSide = exports.$Enums.SettlementSide = {
+  RECEIVABLE: 'RECEIVABLE',
+  PAYABLE: 'PAYABLE'
+};
+
+exports.SettlementStatus = exports.$Enums.SettlementStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED',
+  POSTED: 'POSTED',
+  REVERSED: 'REVERSED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.AccountingBasis = exports.$Enums.AccountingBasis = {
+  IFRS: 'IFRS',
+  US_GAAP: 'US_GAAP'
+};
+
+exports.CompanyStatus = exports.$Enums.CompanyStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE'
+};
+
 exports.BranchStatus = exports.$Enums.BranchStatus = {
   ACTIVE: 'ACTIVE',
   ARCHIVED: 'ARCHIVED'
@@ -502,12 +2172,67 @@ exports.EmploymentStatus = exports.$Enums.EmploymentStatus = {
   RESIGNED: 'RESIGNED'
 };
 
+exports.OnboardingStatus = exports.$Enums.OnboardingStatus = {
+  NOT_STARTED: 'NOT_STARTED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED'
+};
+
+exports.ReviewStatus = exports.$Enums.ReviewStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
+  ACKNOWLEDGED: 'ACKNOWLEDGED'
+};
+
+exports.GoalStatus = exports.$Enums.GoalStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  ACHIEVED: 'ACHIEVED',
+  MISSED: 'MISSED'
+};
+
+exports.LeaveAccrualType = exports.$Enums.LeaveAccrualType = {
+  ANNUAL: 'ANNUAL',
+  MONTHLY: 'MONTHLY',
+  BIANNUAL: 'BIANNUAL'
+};
+
+exports.LeaveType = exports.$Enums.LeaveType = {
+  SICK: 'SICK',
+  ANNUAL: 'ANNUAL',
+  UNPAID: 'UNPAID',
+  MATERNITY: 'MATERNITY',
+  PATERNITY: 'PATERNITY',
+  CASUAL: 'CASUAL',
+  COMPENSATORY: 'COMPENSATORY',
+  WFH: 'WFH'
+};
+
+exports.LeaveStatus = exports.$Enums.LeaveStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.AttendanceSource = exports.$Enums.AttendanceSource = {
+  MANUAL: 'MANUAL',
+  BIOMETRIC: 'BIOMETRIC',
+  APP: 'APP',
+  GEOFENCE: 'GEOFENCE'
+};
+
 exports.AssetStatus = exports.$Enums.AssetStatus = {
   AVAILABLE: 'AVAILABLE',
   ASSIGNED: 'ASSIGNED',
   MAINTENANCE: 'MAINTENANCE',
   RETIRED: 'RETIRED',
   LOST: 'LOST'
+};
+
+exports.DepreciationMethod = exports.$Enums.DepreciationMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  UNITS_OF_PRODUCTION: 'UNITS_OF_PRODUCTION'
 };
 
 exports.PhysicalCondition = exports.$Enums.PhysicalCondition = {
@@ -532,30 +2257,306 @@ exports.ExpenseType = exports.$Enums.ExpenseType = {
 };
 
 exports.ExpenseStatus = exports.$Enums.ExpenseStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
+  POSTED: 'POSTED',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
   PAID: 'PAID',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
 };
 
-exports.LeaveType = exports.$Enums.LeaveType = {
-  SICK: 'SICK',
-  ANNUAL: 'ANNUAL',
-  UNPAID: 'UNPAID'
-};
-
-exports.LeaveStatus = exports.$Enums.LeaveStatus = {
-  PENDING: 'PENDING',
+exports.ExpenseReportStatus = exports.$Enums.ExpenseReportStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  REFUSED: 'REFUSED',
+  POSTED: 'POSTED',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.BudgetStatus = exports.$Enums.BudgetStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  CLOSED: 'CLOSED'
+};
+
+exports.BankTxType = exports.$Enums.BankTxType = {
+  CREDIT: 'CREDIT',
+  DEBIT: 'DEBIT'
+};
+
+exports.ReconciliationStatus = exports.$Enums.ReconciliationStatus = {
+  DRAFT: 'DRAFT',
+  VALIDATED: 'VALIDATED'
 };
 
 exports.JournalEntryStatus = exports.$Enums.JournalEntryStatus = {
   DRAFT: 'DRAFT',
-  POSTED: 'POSTED'
+  POSTED: 'POSTED',
+  REVERSED: 'REVERSED'
+};
+
+exports.AccountingJournalType = exports.$Enums.AccountingJournalType = {
+  SALES: 'SALES',
+  PURCHASE: 'PURCHASE',
+  BANK: 'BANK',
+  CASH: 'CASH',
+  CREDIT_CARD: 'CREDIT_CARD',
+  MISCELLANEOUS: 'MISCELLANEOUS'
+};
+
+exports.AccountingPaymentType = exports.$Enums.AccountingPaymentType = {
+  CUSTOMER_RECEIPT: 'CUSTOMER_RECEIPT',
+  VENDOR_PAYMENT: 'VENDOR_PAYMENT',
+  EMPLOYEE_REIMBURSEMENT: 'EMPLOYEE_REIMBURSEMENT',
+  INTERNAL_TRANSFER: 'INTERNAL_TRANSFER'
+};
+
+exports.AccountingPaymentStatus = exports.$Enums.AccountingPaymentStatus = {
+  DRAFT: 'DRAFT',
+  POSTED: 'POSTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.FiscalPeriodStatus = exports.$Enums.FiscalPeriodStatus = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED'
+};
+
+exports.JournalDraftStatus = exports.$Enums.JournalDraftStatus = {
+  DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  POSTED: 'POSTED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.FinanceJobStatus = exports.$Enums.FinanceJobStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  UNCONFIGURED: 'UNCONFIGURED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.PayrollComponentType = exports.$Enums.PayrollComponentType = {
+  EARNING: 'EARNING',
+  DEDUCTION: 'DEDUCTION',
+  TAX: 'TAX'
+};
+
+exports.PayrollCalcType = exports.$Enums.PayrollCalcType = {
+  FIXED: 'FIXED',
+  PERCENTAGE: 'PERCENTAGE',
+  FORMULA: 'FORMULA'
+};
+
+exports.PayrollStatus = exports.$Enums.PayrollStatus = {
+  DRAFT: 'DRAFT',
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.PayslipStatus = exports.$Enums.PayslipStatus = {
+  DRAFT: 'DRAFT',
+  CONFIRMED: 'CONFIRMED',
+  PAID: 'PAID'
+};
+
+exports.LoanStatus = exports.$Enums.LoanStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.JobStatus = exports.$Enums.JobStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  CLOSED: 'CLOSED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.ApplicationStatus = exports.$Enums.ApplicationStatus = {
+  NEW: 'NEW',
+  SCREENING: 'SCREENING',
+  INTERVIEW: 'INTERVIEW',
+  OFFER: 'OFFER',
+  HIRED: 'HIRED',
+  REJECTED: 'REJECTED'
+};
+
+exports.InterviewType = exports.$Enums.InterviewType = {
+  IN_PERSON: 'IN_PERSON',
+  VIDEO: 'VIDEO',
+  PHONE: 'PHONE'
+};
+
+exports.InterviewStatus = exports.$Enums.InterviewStatus = {
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  NO_SHOW: 'NO_SHOW'
+};
+
+exports.ProductType = exports.$Enums.ProductType = {
+  STORABLE: 'STORABLE',
+  CONSUMABLE: 'CONSUMABLE',
+  SERVICE: 'SERVICE'
+};
+
+exports.StockMoveType = exports.$Enums.StockMoveType = {
+  IN: 'IN',
+  OUT: 'OUT',
+  INTERNAL: 'INTERNAL',
+  ADJUSTMENT: 'ADJUSTMENT'
+};
+
+exports.AdjustmentStatus = exports.$Enums.AdjustmentStatus = {
+  DRAFT: 'DRAFT',
+  VALIDATED: 'VALIDATED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.PurchaseStatus = exports.$Enums.PurchaseStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  CONFIRMED: 'CONFIRMED',
+  RECEIVED: 'RECEIVED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.SalesStatus = exports.$Enums.SalesStatus = {
+  DRAFT: 'DRAFT',
+  CONFIRMED: 'CONFIRMED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.InvoiceType = exports.$Enums.InvoiceType = {
+  INVOICE: 'INVOICE',
+  CREDIT_NOTE: 'CREDIT_NOTE',
+  DEBIT_NOTE: 'DEBIT_NOTE'
+};
+
+exports.InvoiceStatus = exports.$Enums.InvoiceStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  PARTIAL: 'PARTIAL',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.LeadStatus = exports.$Enums.LeadStatus = {
+  NEW: 'NEW',
+  QUALIFIED: 'QUALIFIED',
+  PROPOSITION: 'PROPOSITION',
+  WON: 'WON',
+  LOST: 'LOST'
+};
+
+exports.LeadPriority = exports.$Enums.LeadPriority = {
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH'
+};
+
+exports.ActivityType = exports.$Enums.ActivityType = {
+  CALL: 'CALL',
+  EMAIL: 'EMAIL',
+  MEETING: 'MEETING',
+  TASK: 'TASK',
+  DEMO: 'DEMO',
+  FOLLOW_UP: 'FOLLOW_UP'
+};
+
+exports.ActivityStatus = exports.$Enums.ActivityStatus = {
+  PLANNED: 'PLANNED',
+  DONE: 'DONE',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.ProjectStatus = exports.$Enums.ProjectStatus = {
+  PLANNING: 'PLANNING',
+  IN_PROGRESS: 'IN_PROGRESS',
+  ON_HOLD: 'ON_HOLD',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.TaskStatus = exports.$Enums.TaskStatus = {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  IN_REVIEW: 'IN_REVIEW',
+  DONE: 'DONE',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.TaskPriority = exports.$Enums.TaskPriority = {
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+};
+
+exports.VehicleStatus = exports.$Enums.VehicleStatus = {
+  AVAILABLE: 'AVAILABLE',
+  ASSIGNED: 'ASSIGNED',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED'
+};
+
+exports.InvitationStatus = exports.$Enums.InvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.CustomFieldType = exports.$Enums.CustomFieldType = {
+  TEXT: 'TEXT',
+  NUMBER: 'NUMBER',
+  DATE: 'DATE',
+  BOOLEAN: 'BOOLEAN',
+  SELECT: 'SELECT',
+  MULTI_SELECT: 'MULTI_SELECT'
+};
+
+exports.FinanceFxRateKind = exports.$Enums.FinanceFxRateKind = {
+  SPOT: 'SPOT',
+  CLOSING: 'CLOSING'
+};
+
+exports.FinanceFxRunStatus = exports.$Enums.FinanceFxRunStatus = {
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+  POSTED: 'POSTED',
+  REVERSED: 'REVERSED'
 };
 
 exports.Prisma.ModelName = {
+  SettlementTerm: 'SettlementTerm',
+  SettlementOperation: 'SettlementOperation',
+  SettlementOpenItem: 'SettlementOpenItem',
+  SettlementInstallment: 'SettlementInstallment',
+  SettlementInstallmentBook: 'SettlementInstallmentBook',
+  SettlementAllocation: 'SettlementAllocation',
+  SettlementAllocationBook: 'SettlementAllocationBook',
+  SettlementLedgerLink: 'SettlementLedgerLink',
+  Company: 'Company',
+  CompanyMembership: 'CompanyMembership',
+  AccountingBook: 'AccountingBook',
   Branch: 'Branch',
   Role: 'Role',
   Organization: 'Organization',
@@ -564,21 +2565,117 @@ exports.Prisma.ModelName = {
   Designation: 'Designation',
   EmployeeProfile: 'EmployeeProfile',
   DepartmentMoveHistory: 'DepartmentMoveHistory',
+  SalaryHistory: 'SalaryHistory',
+  OnboardingChecklist: 'OnboardingChecklist',
+  OnboardingChecklistItem: 'OnboardingChecklistItem',
+  PerformanceReview: 'PerformanceReview',
+  PerformanceGoal: 'PerformanceGoal',
+  EmployeeNote: 'EmployeeNote',
+  LeavePolicy: 'LeavePolicy',
+  LeaveBalance: 'LeaveBalance',
+  LeaveRequest: 'LeaveRequest',
+  LeaveWorkflow: 'LeaveWorkflow',
+  Holiday: 'Holiday',
+  HrWorkSchedule: 'HrWorkSchedule',
+  HrLeaveAccrualPolicy: 'HrLeaveAccrualPolicy',
+  HrLeaveAccrualGrant: 'HrLeaveAccrualGrant',
+  Shift: 'Shift',
+  ShiftAssignment: 'ShiftAssignment',
+  Attendance: 'Attendance',
+  AttendancePolicy: 'AttendancePolicy',
+  OvertimeRequest: 'OvertimeRequest',
   AssetType: 'AssetType',
   Asset: 'Asset',
   AssetAssignment: 'AssetAssignment',
-  AuditLog: 'AuditLog',
+  AssetTransfer: 'AssetTransfer',
+  DepreciationEntry: 'DepreciationEntry',
   MaintenanceRecord: 'MaintenanceRecord',
   AssetDocument: 'AssetDocument',
   Account: 'Account',
   ExpenseCategory: 'ExpenseCategory',
   Expense: 'Expense',
+  ExpenseReport: 'ExpenseReport',
   ExpenseComment: 'ExpenseComment',
   ExpenseResponsibilityHistory: 'ExpenseResponsibilityHistory',
-  LeaveRequest: 'LeaveRequest',
+  Budget: 'Budget',
+  BudgetLine: 'BudgetLine',
+  TaxRate: 'TaxRate',
+  ExchangeRate: 'ExchangeRate',
+  BankAccount: 'BankAccount',
+  BankStatement: 'BankStatement',
+  BankReconciliation: 'BankReconciliation',
   JournalEntry: 'JournalEntry',
   JournalItem: 'JournalItem',
-  Attendance: 'Attendance'
+  AccountingSettings: 'AccountingSettings',
+  AccountingJournal: 'AccountingJournal',
+  AccountingPayment: 'AccountingPayment',
+  DocumentSequence: 'DocumentSequence',
+  FiscalPeriod: 'FiscalPeriod',
+  JournalDraft: 'JournalDraft',
+  FinanceJob: 'FinanceJob',
+  FinanceJobAttempt: 'FinanceJobAttempt',
+  AccountingSourceEvent: 'AccountingSourceEvent',
+  BookAccountMapping: 'BookAccountMapping',
+  RecurringJournalTemplate: 'RecurringJournalTemplate',
+  PayrollComponent: 'PayrollComponent',
+  EmployeePayrollConfig: 'EmployeePayrollConfig',
+  PayrollRun: 'PayrollRun',
+  Payslip: 'Payslip',
+  PayslipLine: 'PayslipLine',
+  Loan: 'Loan',
+  LoanRepayment: 'LoanRepayment',
+  RecruitmentStage: 'RecruitmentStage',
+  RecruitmentJob: 'RecruitmentJob',
+  RecruitmentApplication: 'RecruitmentApplication',
+  RecruitmentInterview: 'RecruitmentInterview',
+  ProductCategory: 'ProductCategory',
+  Product: 'Product',
+  Warehouse: 'Warehouse',
+  WarehouseLocation: 'WarehouseLocation',
+  StockMove: 'StockMove',
+  StockValuation: 'StockValuation',
+  InventoryAdjustment: 'InventoryAdjustment',
+  InventoryAdjustmentLine: 'InventoryAdjustmentLine',
+  Vendor: 'Vendor',
+  VendorPriceList: 'VendorPriceList',
+  PurchaseOrder: 'PurchaseOrder',
+  PurchaseOrderLine: 'PurchaseOrderLine',
+  GoodsReceipt: 'GoodsReceipt',
+  GoodsReceiptLine: 'GoodsReceiptLine',
+  Customer: 'Customer',
+  SalesOrder: 'SalesOrder',
+  SalesOrderLine: 'SalesOrderLine',
+  Invoice: 'Invoice',
+  InvoiceLine: 'InvoiceLine',
+  CrmPipeline: 'CrmPipeline',
+  CrmStage: 'CrmStage',
+  CrmLead: 'CrmLead',
+  CrmActivity: 'CrmActivity',
+  Project: 'Project',
+  ProjectMilestone: 'ProjectMilestone',
+  ProjectTask: 'ProjectTask',
+  ProjectTimesheet: 'ProjectTimesheet',
+  FleetVehicle: 'FleetVehicle',
+  FleetContract: 'FleetContract',
+  FleetFuelLog: 'FleetFuelLog',
+  FleetServiceLog: 'FleetServiceLog',
+  AuditLog: 'AuditLog',
+  Notification: 'Notification',
+  NotificationSetting: 'NotificationSetting',
+  OrgSetting: 'OrgSetting',
+  Invitation: 'Invitation',
+  DocumentTemplate: 'DocumentTemplate',
+  CustomField: 'CustomField',
+  CustomFieldValue: 'CustomFieldValue',
+  FinanceTaxRule: 'FinanceTaxRule',
+  FinanceTaxDocument: 'FinanceTaxDocument',
+  PostedTaxDetail: 'PostedTaxDetail',
+  FinanceFxRate: 'FinanceFxRate',
+  FinanceFxPolicy: 'FinanceFxPolicy',
+  FinanceFxRun: 'FinanceFxRun',
+  PosRegister: 'PosRegister',
+  PosShift: 'PosShift',
+  PosTicket: 'PosTicket'
 };
 
 /**

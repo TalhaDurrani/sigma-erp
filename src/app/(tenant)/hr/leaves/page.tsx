@@ -1,217 +1,134 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Plus, Check, X, Clock } from "lucide-react";
+import { Select } from "@/components/ui/select";
+import Link from "next/link";
+
+type Employee = { id: string; user: { name: string }; departmentLookup: { name: string } | null };
+type Leave = {
+  id: string; type: string; startDate: string; endDate: string; totalDays: number | null; status: string;
+  canAct: boolean; canCancel: boolean; employee: Employee; currentStep: number; totalSteps: number;
+  reason: string | null; rejectionNote: string | null; isHalfDay: boolean; halfDayPeriod: string | null;
+};
+type Balance = { id: string; type: string; available: number; used: number; reserved: number };
+type LeaveData = { leaves: Leave[]; employees: Employee[]; balances: Balance[]; year: number; canManage: boolean; ownEmployeeId: string | null };
+const types: Record<string, string> = {
+  ANNUAL: "Annual", SICK: "Sick", CASUAL: "Casual", COMPENSATORY: "Compensatory",
+  MATERNITY: "Maternity", PATERNITY: "Paternity", WFH: "Work from home", UNPAID: "Unpaid",
+};
+const emptyForm = { employeeId: "", type: "ANNUAL", startDate: "", endDate: "", reason: "", isHalfDay: false, halfDayPeriod: "MORNING" };
+const api = "/api/tenant/hr/leaves";
+const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 
 export default function LeavesPage() {
-  const router = useRouter();
-  const [leaves, setLeaves] = useState<any[]>([]);
-  const [employees, setEmployees] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [data, setData] = useState<LeaveData | null>(null);
+  const [form, setForm] = useState<typeof emptyForm | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [review, setReview] = useState<{ leave: Leave; action: "REJECT" | "CANCEL" } | null>(null);
+  const [note, setNote] = useState("");
+  const [filter, setFilter] = useState("");
 
-  const [form, setForm] = useState({
-    employeeId: "",
-    type: "ANNUAL",
-    startDate: "",
-    endDate: "",
-    reason: "",
-  });
-
-  useEffect(() => {
-    fetchData();
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetch(api, { signal });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Unable to load leave requests");
+    setData(result);
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void load(controller.signal).catch(e => { if (!controller.signal.aborted) setError(e.message); });
+    }, 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [load]);
 
-  const fetchData = async () => {
-    setLoading(true);
+  async function save(path: string, method: string, payload: unknown, onResult: (data: { status: string }) => string) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
     try {
-      const [leavesRes, empRes] = await Promise.all([
-        fetch("/api/tenant/hr/leaves"),
-        fetch("/api/tenant/hr/employees")
-      ]);
-      const leavesData = await leavesRes.json();
-      const empData = await empRes.json();
-      
-      setLeaves(leavesData.leaves || []);
-      setEmployees(empData.employees || []);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Unable to update leave");
+      setNotice(onResult(result));
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to update leave");
+    } finally { setBusy(false); }
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const res = await fetch("/api/tenant/hr/leaves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (res.ok) {
-        setIsModalOpen(false);
-        fetchData();
-        setForm({ employeeId: "", type: "ANNUAL", startDate: "", endDate: "", reason: "" });
-      } else {
-        const errorData = await res.json();
-        alert(`Error: ${errorData.error}`);
-      }
-    } finally {
-      setSaving(false);
-    }
-  };
+  function decide(leave: Leave, action: "APPROVE" | "REJECT" | "CANCEL") {
+    void save(api + "/" + leave.id, "PATCH", { action, expectedStep: leave.currentStep, rejectionNote: action === "REJECT" ? note : undefined }, result => {
+      setReview(null);
+      return result.status === "PENDING" ? "Approval recorded. The request moved to the next reviewer."
+        : result.status === "APPROVED" ? "Leave approved." : result.status === "REJECTED" ? "Leave rejected." : "Leave request cancelled.";
+    });
+  }
 
-  const handleUpdateStatus = async (id: string, status: string) => {
-    try {
-      const res = await fetch(`/api/tenant/hr/leaves/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      if (res.ok) fetchData();
-    } catch (error) {
-      console.error("Error updating status:", error);
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "APPROVED": return <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">Approved</span>;
-      case "REJECTED": return <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">Rejected</span>;
-      default: return <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold flex items-center gap-1 w-fit"><Clock className="w-3 h-3"/> Pending</span>;
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(var(--accent),0.05),_transparent_25%),linear-gradient(180deg,_var(--background)_0%,_var(--gradient-mid)_40%,_var(--background)_100%)]">
-      <header className="glass-card border-b sticky top-0 z-10 backdrop-blur-xl">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-6">
-              <Button variant="ghost" size="icon" onClick={() => router.push("/hr")} className="rounded-xl hover:bg-[var(--surface-muted)]">
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-[var(--foreground)]">Leave Requests</h1>
-                <p className="text-xs text-[var(--foreground-muted)] font-medium uppercase tracking-wider">Time Off Management</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Button className="h-11 px-6 rounded-2xl shadow-lg" onClick={() => setIsModalOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" /> Request Leave
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-10">
-        <div className="glass-card border rounded-2xl overflow-hidden shadow-sm bg-white dark:bg-zinc-900">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b bg-[var(--surface-muted)] text-sm text-[var(--foreground-muted)]">
-                <th className="p-4 font-semibold">Employee</th>
-                <th className="p-4 font-semibold">Leave Type</th>
-                <th className="p-4 font-semibold">Duration</th>
-                <th className="p-4 font-semibold">Total Days</th>
-                <th className="p-4 font-semibold">Status</th>
-                <th className="p-4 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={6} className="p-8 text-center text-sm font-medium animate-pulse">Loading requests...</td></tr>
-              ) : leaves.length === 0 ? (
-                <tr><td colSpan={6} className="p-8 text-center text-sm text-[var(--foreground-muted)]">No leave requests found.</td></tr>
-              ) : leaves.map((leave) => (
-                <tr key={leave.id} className="border-b last:border-0 hover:bg-[var(--surface-muted)] transition-colors">
-                  <td className="p-4">
-                    <div className="font-bold text-[var(--foreground)]">{leave.employee?.user?.name}</div>
-                    <div className="text-xs text-[var(--foreground-muted)]">{leave.employee?.departmentLookup?.name || "No Dept"}</div>
-                  </td>
-                  <td className="p-4 font-medium text-sm">{leave.type}</td>
-                  <td className="p-4 text-sm text-[var(--foreground-muted)]">
-                    {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
-                  </td>
-                  <td className="p-4 font-bold">{leave.totalDays} Days</td>
-                  <td className="p-4">{getStatusBadge(leave.status)}</td>
-                  <td className="p-4 text-right space-x-2">
-                    {leave.status === "PENDING" && (
-                      <>
-                        <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={() => handleUpdateStatus(leave.id, "APPROVED")}>
-                          <Check className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleUpdateStatus(leave.id, "REJECTED")}>
-                          <X className="w-4 h-4" />
-                        </Button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      {/* Leave Request Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl glass-card rounded-2xl shadow-xl overflow-hidden bg-white dark:bg-zinc-900">
-            <div className="flex justify-between items-center px-8 py-6 bg-[var(--surface-muted)] border-b">
-              <h2 className="text-xl font-bold">Request Time Off</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-zinc-500 hover:text-zinc-800"><X className="w-5 h-5"/></button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Employee</label>
-                <select required className="h-12 w-full rounded-2xl border px-4 outline-none dark:bg-zinc-900"
-                  value={form.employeeId} onChange={e => setForm({...form, employeeId: e.target.value})}>
-                  <option value="">Select Employee...</option>
-                  {employees.map(emp => <option key={emp.id} value={emp.id}>{emp.user.name}</option>)}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Leave Type</label>
-                <select required className="h-12 w-full rounded-2xl border px-4 outline-none dark:bg-zinc-900"
-                  value={form.type} onChange={e => setForm({...form, type: e.target.value})}>
-                  {["SICK", "ANNUAL", "UNPAID", "MATERNITY", "PATERNITY", "CASUAL", "COMPENSATORY"].map(t => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold ml-1">Start Date</label>
-                  <Input required type="date" className="h-12 rounded-2xl" value={form.startDate} onChange={e => setForm({...form, startDate: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold ml-1">End Date</label>
-                  <Input required type="date" className="h-12 rounded-2xl" value={form.endDate} onChange={e => setForm({...form, endDate: e.target.value})} />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold ml-1">Reason</label>
-                <Input required placeholder="Brief reason for leave..." className="h-12 rounded-2xl" value={form.reason} onChange={e => setForm({...form, reason: e.target.value})} />
-              </div>
-
-              <div className="pt-4 flex justify-end gap-3">
-                <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                <Button disabled={saving}>{saving ? "Submitting..." : "Submit Request"}</Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+  const visible = data?.leaves.filter(leave => filter === "MINE_TO_REVIEW" ? leave.canAct : !filter || leave.status === filter) ?? [];
+  return <section className="space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <label className="grid gap-1 text-sm font-medium">Requests
+        <Select value={filter} onChange={e => setFilter(e.target.value)}><option value="">All requests</option><option value="MINE_TO_REVIEW">Awaiting my review</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="CANCELLED">Cancelled</option></Select>
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        {data?.canManage && <Link className="underline" href="/hr/settings">Leave settings</Link>}
+        {data && (data.canManage ? data.employees.length > 0 : Boolean(data.ownEmployeeId)) && <Button disabled={busy} onClick={() => { setReview(null); setError(""); setNotice(""); setForm({ ...emptyForm, employeeId: data.ownEmployeeId ?? "" }); }}>Request leave</Button>}
+      </div>
     </div>
-  );
+    {error && <p className="erp-error" role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {data?.ownEmployeeId && <div className="glass-card rounded-2xl border p-4">
+      <h2 className="font-semibold">My leave balances · {data.year}</h2>
+      {data.balances.length ? <ul className="mt-3 flex flex-wrap gap-3">{data.balances.map(balance => <li key={balance.id} className="rounded-lg border px-3 py-2 text-sm"><strong>{types[balance.type] ?? balance.type}</strong> · {balance.available} days available · {balance.reserved} pending · {balance.used} used</li>)}</ul>
+        : <p className="mt-2 text-sm text-[var(--foreground-muted)]">No tracked leave entitlement is set for this year.</p>}
+    </div>}
+    {form && <form className="glass-card grid gap-4 rounded-2xl border p-5 sm:grid-cols-2" onSubmit={e => {
+      e.preventDefault();
+      void save(api, "POST", form, () => { setForm(null); setFilter(""); return "Leave request submitted."; });
+    }}>
+      <h2 className="sm:col-span-2 text-lg font-semibold">Request time off</h2>
+      {data?.canManage && <label className="grid gap-1 text-sm">Employee<Select required value={form.employeeId} onChange={e => setForm({ ...form, employeeId: e.target.value })}>
+        <option value="">Choose an employee</option>{data.employees.map(employee => <option key={employee.id} value={employee.id}>{employee.user.name}</option>)}
+      </Select></label>}
+      <label className="grid gap-1 text-sm">Leave type<Select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>{Object.entries(types).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</Select></label>
+      <label className="grid gap-1 text-sm">Start date<Input required type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value, endDate: !form.endDate || form.endDate < e.target.value ? e.target.value : form.endDate })} /></label>
+      {!form.isHalfDay && <label className="grid gap-1 text-sm">End date<Input required type="date" min={form.startDate || undefined} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></label>}
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isHalfDay} onChange={e => setForm({ ...form, isHalfDay: e.target.checked })} />Half day</label>
+      {form.isHalfDay && <label className="grid gap-1 text-sm">Half-day period<Select value={form.halfDayPeriod} onChange={e => setForm({ ...form, halfDayPeriod: e.target.value })}><option value="MORNING">Morning</option><option value="AFTERNOON">Afternoon</option></Select></label>}
+      <label className="grid gap-1 text-sm sm:col-span-2">Reason<Input required maxLength={1000} value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} /></label>
+      <p className="text-sm text-[var(--foreground-muted)] sm:col-span-2">Leave uses your branch’s working days and excludes holidays.</p>
+      <div className="flex justify-end gap-2 sm:col-span-2"><Button type="button" variant="ghost" disabled={busy} onClick={() => setForm(null)}>Cancel</Button><Button disabled={busy}>Submit request</Button></div>
+    </form>}
+    {review && <form onSubmit={e => { e.preventDefault(); decide(review.leave, review.action); }} className="glass-card grid gap-3 rounded-2xl border p-5">
+      <h2 className="font-semibold">{review.action === "REJECT" ? "Reject leave request" : "Cancel leave request"}</h2>
+      <p>{review.leave.employee.user.name} · {dateLabel.format(new Date(review.leave.startDate))}</p>
+      {review.action === "REJECT" && <label className="grid gap-1 text-sm">Rejection note<Input value={note} maxLength={1000} onChange={e => setNote(e.target.value)} /></label>}
+      <div className="flex justify-end gap-2"><Button type="button" variant="ghost" disabled={busy} onClick={() => setReview(null)}>Back</Button><Button variant="destructive" disabled={busy}>{review.action === "REJECT" ? "Reject request" : "Cancel request"}</Button></div>
+    </form>}
+    <div className="glass-card overflow-x-auto rounded-2xl border">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b bg-[var(--surface-muted)]"><tr>{["Employee", "Type and reason", "Dates", "Days", "Status", "Actions"].map(label => <th key={label} className="p-4" scope="col">{label}</th>)}</tr></thead>
+        <tbody>{visible.length ? visible.map(leave => <tr key={leave.id} className="border-b last:border-0 align-top">
+          <td className="p-4 font-medium">{leave.employee.user.name}<div className="text-xs text-[var(--foreground-muted)]">{leave.employee.departmentLookup?.name}</div></td>
+          <td className="p-4">{types[leave.type] ?? leave.type}<div className="max-w-56 break-words text-xs text-[var(--foreground-muted)]">{leave.reason}</div></td>
+          <td className="p-4">{dateLabel.format(new Date(leave.startDate))}{leave.startDate !== leave.endDate && " – " + dateLabel.format(new Date(leave.endDate))}{leave.isHalfDay && <div className="text-xs capitalize">{leave.halfDayPeriod?.toLowerCase()}</div>}</td>
+          <td className="p-4">{leave.totalDays ?? "—"}</td>
+          <td className="p-4"><span className="capitalize">{leave.status.toLowerCase()}</span>
+            {leave.status === "PENDING" && leave.totalSteps > 1 && <div className="text-xs">Sequential review</div>}
+            {leave.rejectionNote && <div className="max-w-56 break-words text-xs text-[var(--foreground-muted)]">{leave.rejectionNote}</div>}
+          </td>
+          <td className="p-4"><div className="flex flex-wrap gap-2">
+            {leave.canAct && <><Button size="sm" disabled={busy} onClick={() => decide(leave, "APPROVE")}>Approve</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => { setForm(null); setNote(""); setReview({ leave, action: "REJECT" }); }}>Reject</Button></>}
+            {leave.canCancel && <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setForm(null); setReview({ leave, action: "CANCEL" }); }}>Cancel request</Button>}
+          </div></td>
+        </tr>) : <tr><td colSpan={6} className="p-6 text-center">{data ? "No matching leave requests." : error ? "Leave requests are unavailable." : "Loading leave requests…"}</td></tr>}</tbody>
+      </table>
+    </div>
+  </section>;
 }

@@ -9,7 +9,7 @@ export type AuditLogInput = {
   action: "CREATE" | "UPDATE" | "DELETE" | "APPROVE" | "REJECT" | "LOGIN" | string;
   entityType: string; // e.g., "Invoice", "EmployeeProfile", "User"
   entityId?: string | null;
-  payload?: any; // The actual data changes (old vs new)
+  payload?: unknown; // The actual data changes (old vs new)
   ipAddress?: string | null;
   userAgent?: string | null;
 };

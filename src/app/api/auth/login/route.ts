@@ -3,11 +3,16 @@ import { createTenantClient } from "@/lib/prisma/tenant";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { createTenantToken, TENANT_COOKIE_NAME, TENANT_MAX_AGE_SECONDS } from "@/lib/auth/tenant-session";
+import { mergePermissions } from "@/lib/permissions";
+import { normalizeEmail } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  let tenantPrisma: ReturnType<typeof createTenantClient> | null = null;
+
   try {
     const body = await request.json();
     const { email, password, subdomain: bodySubdomain } = body;
+    const normalizedEmail = normalizeEmail(email);
 
     // Get organization context from middleware headers or request body
     const orgId = request.headers.get("x-organization-id");
@@ -29,8 +34,8 @@ export async function POST(request: Request) {
       finalOrgId = org.id;
     }
 
-    if (!email || !password) {
-      return Response.json({ error: "Email and password required" }, { status: 400 });
+    if (!normalizedEmail || typeof password !== "string" || !password) {
+      return Response.json({ error: "Valid email and password required" }, { status: 400 });
     }
 
     // Get organization to find tenant DB URL
@@ -43,13 +48,13 @@ export async function POST(request: Request) {
     }
 
     // Create tenant DB client dynamically
-    const tenantPrisma = createTenantClient(org.dbUrl);
+    tenantPrisma = createTenantClient(org.dbUrl);
 
     // Find user
     const user = await tenantPrisma.user.findFirst({
       where: {
         organizationId: finalOrgId,
-        email,
+        email: normalizedEmail,
         status: "ACTIVE",
         deletedAt: null,
       },
@@ -75,7 +80,12 @@ export async function POST(request: Request) {
     }
 
     // Parse permissions from role
-    const permissions = (role?.permissions as Record<string, boolean>) || {};
+    const permissions = mergePermissions(role?.permissions, user.customPermissions);
+    const membership = await tenantPrisma.companyMembership.findFirst({
+      where: { organizationId: finalOrgId, userId: user.id, isActive: true, ...(branch ? { companyId: branch.companyId } : { company: { isDefault: true } }) },
+      include: { company: { select: { books: { where: { isPrimary: true, isActive: true }, select: { id: true } } } } },
+    });
+    if (!membership) return Response.json({ error: "No active company membership; contact your administrator" }, { status: 403 });
 
     // Create session token
     const token = await createTenantToken({
@@ -84,6 +94,8 @@ export async function POST(request: Request) {
       name: user.name,
       organizationId: finalOrgId,
       branchId: user.branchId,
+      companyId: membership.companyId,
+      bookId: membership.company.books[0]?.id,
       roleId: user.roleId,
       roleName: role?.name || "Unknown",
       permissions,
@@ -98,12 +110,11 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     cookieStore.set(TENANT_COOKIE_NAME, token, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: TENANT_MAX_AGE_SECONDS,
       path: "/",
     });
-
-    await tenantPrisma.$disconnect();
 
     return Response.json({
       ok: true,
@@ -118,5 +129,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Tenant login error:", err);
     return Response.json({ error: "Server error" }, { status: 500 });
+  } finally {
+    await tenantPrisma?.$disconnect();
   }
 }

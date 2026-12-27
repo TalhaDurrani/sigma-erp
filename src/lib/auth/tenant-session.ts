@@ -1,8 +1,12 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 
-const TENANT_SECRET = new TextEncoder().encode(
-  process.env.TENANT_SESSION_SECRET ?? "sigma-tenant-fallback-secret-min-32-chars"
-);
+const tenantSecret =
+  process.env.TENANT_SESSION_SECRET ??
+  (process.env.SESSION_SECRET
+    ? `${process.env.SESSION_SECRET}:tenant`
+    : "sigma-tenant-fallback-secret-min-32-chars");
+
+const TENANT_SECRET = new TextEncoder().encode(tenantSecret);
 
 export const TENANT_COOKIE_NAME = "sigma_tenant_session";
 export const TENANT_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day
@@ -13,6 +17,8 @@ export interface TenantSessionPayload extends JWTPayload {
   name: string;
   organizationId: string;
   branchId: string | null;
+  companyId?: string;
+  bookId?: string;
   roleId: string;
   roleName: string;
   permissions: Record<string, boolean>;
@@ -40,6 +46,8 @@ export async function verifyTenantToken(token: string): Promise<TenantSessionPay
       name: payload.name as string,
       organizationId: payload.organizationId as string,
       branchId: payload.branchId as string | null,
+      companyId: typeof payload.companyId === "string" ? payload.companyId : undefined,
+      bookId: typeof payload.bookId === "string" ? payload.bookId : undefined,
       roleId: payload.roleId as string,
       roleName: payload.roleName as string,
       permissions: payload.permissions as Record<string, boolean>,

@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-pos/**",
+    ".next-pos-build/**",
     "out/**",
     "build/**",
     "prisma/generated/**",

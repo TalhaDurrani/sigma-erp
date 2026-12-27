@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { masterPrisma } from "@/lib/prisma/master";
 import { createTenantClient } from "@/lib/prisma/tenant";
+import { invalidateTenantHrReferenceCache } from "@/lib/tenant-data";
 
 async function getOrgContext() {
   const headersList = await headers();
@@ -73,6 +74,7 @@ export async function PATCH(
 
     await tenantPrisma.$disconnect();
 
+    invalidateTenantHrReferenceCache(context.orgId);
     return Response.json({ branch });
   } catch (err) {
     console.error("Error updating branch:", err);
@@ -127,6 +129,7 @@ export async function DELETE(
 
     await tenantPrisma.$disconnect();
 
+    invalidateTenantHrReferenceCache(context.orgId);
     return Response.json({ ok: true });
   } catch (err) {
     console.error("Error deleting branch:", err);

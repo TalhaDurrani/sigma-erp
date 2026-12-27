@@ -21,6 +21,7 @@ export async function GET() {
         name: session.name,
         email: session.email,
         role: session.roleName,
+        roleId: session.roleId,
         branchId: session.branchId,
         permissions: session.permissions,
       },
